@@ -3,13 +3,25 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Pametni Učitelj AI - API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: openai
+    description: OpenAI AI chat, image, and audio operations
+  - name: profiles
+    description: User profile operations
+  - name: progress
+    description: Learning progress tracking
+  - name: quizzes
+    description: Quiz operations
+  - name: achievements
+    description: Badges and achievements
+  - name: daily
+    description: Daily challenge operations
 paths:
   /healthz:
     get:
@@ -24,6 +36,339 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # OpenAI endpoints
+  /openai/conversations:
+    get:
+      operationId: listOpenaiConversations
+      tags: [openai]
+      summary: List all conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiConversation"
+    post:
+      operationId: createOpenaiConversation
+      tags: [openai]
+      summary: Create a new conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiConversationInput"
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversation"
+  /openai/conversations/{id}:
+    get:
+      operationId: getOpenaiConversation
+      tags: [openai]
+      summary: Get conversation with messages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation with messages
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiConversationWithMessages"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+    delete:
+      operationId: deleteOpenaiConversation
+      tags: [openai]
+      summary: Delete a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpenaiError"
+  /openai/conversations/{id}/messages:
+    get:
+      operationId: listOpenaiMessages
+      tags: [openai]
+      summary: List messages in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpenaiMessage"
+    post:
+      operationId: sendOpenaiMessage
+      tags: [openai]
+      summary: Send a text message and receive a streaming text response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpenaiMessageInput"
+      responses:
+        "200":
+          description: SSE stream of assistant text chunks
+          content:
+            text/event-stream: {}
+
+  # Profile endpoints
+  /profiles/me:
+    get:
+      operationId: getMyProfile
+      tags: [profiles]
+      summary: Get the current user's profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Profile not found
+    put:
+      operationId: updateMyProfile
+      tags: [profiles]
+      summary: Create or update the current user's profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  # Progress endpoints
+  /progress:
+    get:
+      operationId: listProgress
+      tags: [progress]
+      summary: List learning progress records for current user
+      responses:
+        "200":
+          description: List of progress records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LearningProgress"
+    post:
+      operationId: recordProgress
+      tags: [progress]
+      summary: Record a learning activity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LearningProgressInput"
+      responses:
+        "201":
+          description: Progress recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LearningProgress"
+
+  /progress/stats:
+    get:
+      operationId: getProgressStats
+      tags: [progress]
+      summary: Get aggregated learning statistics for current user
+      responses:
+        "200":
+          description: Aggregated stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressStats"
+
+  /progress/streak:
+    get:
+      operationId: getStreak
+      tags: [progress]
+      summary: Get current learning streak for current user
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+  /progress/recent:
+    get:
+      operationId: getRecentActivity
+      tags: [progress]
+      summary: Get recent learning activity
+      responses:
+        "200":
+          description: Recent activity list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LearningProgress"
+
+  # Quiz endpoints
+  /quizzes:
+    get:
+      operationId: listQuizzes
+      tags: [quizzes]
+      summary: List quiz attempts for the current user
+      responses:
+        "200":
+          description: List of quiz attempts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizAttempt"
+    post:
+      operationId: createQuizAttempt
+      tags: [quizzes]
+      summary: Start or save a quiz attempt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizAttemptInput"
+      responses:
+        "201":
+          description: Created quiz attempt
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizAttempt"
+
+  /quizzes/stats:
+    get:
+      operationId: getQuizStats
+      tags: [quizzes]
+      summary: Get quiz performance stats for current user
+      responses:
+        "200":
+          description: Quiz stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizStats"
+
+  # Achievements endpoints
+  /achievements:
+    get:
+      operationId: listAchievements
+      tags: [achievements]
+      summary: List all possible achievements with earned status
+      responses:
+        "200":
+          description: All achievements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Achievement"
+
+  /achievements/earned:
+    get:
+      operationId: listEarnedAchievements
+      tags: [achievements]
+      summary: List achievements earned by the current user
+      responses:
+        "200":
+          description: Earned achievements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Achievement"
+
+  # Daily challenge
+  /daily-challenge:
+    get:
+      operationId: getDailyChallenge
+      tags: [daily]
+      summary: Get today's daily challenge
+      responses:
+        "200":
+          description: Daily challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyChallenge"
+    post:
+      operationId: completeDailyChallenge
+      tags: [daily]
+      summary: Mark the daily challenge as completed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DailyChallengeCompletion"
+      responses:
+        "200":
+          description: Completion recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyChallenge"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +379,393 @@ components:
       required:
         - status
 
+    # OpenAI schemas
+    OpenaiConversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: ["string", "null"]
+        grade:
+          type: ["string", "null"]
+        lesson:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - createdAt
+    OpenaiMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          type: string
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - conversationId
+        - role
+        - content
+        - createdAt
+    OpenaiConversationInput:
+      type: object
+      properties:
+        title:
+          type: string
+        subject:
+          type: string
+        grade:
+          type: string
+        lesson:
+          type: string
+      required:
+        - title
+    OpenaiMessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+      required:
+        - content
+    OpenaiConversationWithMessages:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        subject:
+          type: ["string", "null"]
+        grade:
+          type: ["string", "null"]
+        lesson:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpenaiMessage"
+      required:
+        - id
+        - title
+        - createdAt
+        - messages
+    OpenaiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    # Profile schemas
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        displayName:
+          type: string
+        grade:
+          type: string
+        schoolType:
+          type: string
+          enum: [osnovna, srednja]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clerkUserId
+        - displayName
+        - grade
+        - schoolType
+        - createdAt
+        - updatedAt
+    ProfileInput:
+      type: object
+      properties:
+        displayName:
+          type: string
+        grade:
+          type: string
+        schoolType:
+          type: string
+          enum: [osnovna, srednja]
+        avatarUrl:
+          type: string
+      required:
+        - displayName
+        - grade
+        - schoolType
+
+    # Progress schemas
+    LearningProgress:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        subject:
+          type: string
+        grade:
+          type: string
+        lesson:
+          type: string
+        activityType:
+          type: string
+          enum: [chat, quiz, summary, review]
+        score:
+          type: ["integer", "null"]
+        durationMinutes:
+          type: ["integer", "null"]
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clerkUserId
+        - subject
+        - grade
+        - lesson
+        - activityType
+        - completedAt
+    LearningProgressInput:
+      type: object
+      properties:
+        subject:
+          type: string
+        grade:
+          type: string
+        lesson:
+          type: string
+        activityType:
+          type: string
+          enum: [chat, quiz, summary, review]
+        score:
+          type: integer
+        durationMinutes:
+          type: integer
+      required:
+        - subject
+        - grade
+        - lesson
+        - activityType
+    ProgressStats:
+      type: object
+      properties:
+        totalSessions:
+          type: integer
+        totalMinutes:
+          type: integer
+        subjectsStudied:
+          type: integer
+        avgScore:
+          type: number
+        quizzesCompleted:
+          type: integer
+        topSubject:
+          type: ["string", "null"]
+        weeklyActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/DailyActivity"
+      required:
+        - totalSessions
+        - totalMinutes
+        - subjectsStudied
+        - avgScore
+        - quizzesCompleted
+        - weeklyActivity
+    DailyActivity:
+      type: object
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+      required:
+        - date
+        - count
+    StreakInfo:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastActivityDate:
+          type: ["string", "null"]
+      required:
+        - currentStreak
+        - longestStreak
+
+    # Quiz schemas
+    QuizAttempt:
+      type: object
+      properties:
+        id:
+          type: integer
+        clerkUserId:
+          type: string
+        subject:
+          type: string
+        grade:
+          type: string
+        lesson:
+          type: string
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+        score:
+          type: number
+        completedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - clerkUserId
+        - subject
+        - grade
+        - lesson
+        - totalQuestions
+        - correctAnswers
+        - score
+        - completedAt
+    QuizAttemptInput:
+      type: object
+      properties:
+        subject:
+          type: string
+        grade:
+          type: string
+        lesson:
+          type: string
+        totalQuestions:
+          type: integer
+        correctAnswers:
+          type: integer
+        score:
+          type: number
+      required:
+        - subject
+        - grade
+        - lesson
+        - totalQuestions
+        - correctAnswers
+        - score
+    QuizStats:
+      type: object
+      properties:
+        totalAttempts:
+          type: integer
+        avgScore:
+          type: number
+        bestScore:
+          type: number
+        subjectBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectQuizStat"
+      required:
+        - totalAttempts
+        - avgScore
+        - bestScore
+        - subjectBreakdown
+    SubjectQuizStat:
+      type: object
+      properties:
+        subject:
+          type: string
+        attempts:
+          type: integer
+        avgScore:
+          type: number
+      required:
+        - subject
+        - attempts
+        - avgScore
+
+    # Achievement schemas
+    Achievement:
+      type: object
+      properties:
+        id:
+          type: integer
+        key:
+          type: string
+        titleHr:
+          type: string
+        descriptionHr:
+          type: string
+        iconEmoji:
+          type: string
+        earned:
+          type: boolean
+        earnedAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - key
+        - titleHr
+        - descriptionHr
+        - iconEmoji
+        - earned
+
+    # Daily challenge schemas
+    DailyChallenge:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+        subject:
+          type: string
+        grade:
+          type: string
+        questionHr:
+          type: string
+        hintHr:
+          type: ["string", "null"]
+        completed:
+          type: boolean
+      required:
+        - id
+        - date
+        - subject
+        - grade
+        - questionHr
+        - completed
+    DailyChallengeCompletion:
+      type: object
+      properties:
+        answer:
+          type: string
+      required:
+        - answer

@@ -1,0 +1,161 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@clerk/react";
+import { LayoutDashboard, MessageCircle, BrainCircuit, TrendingUp, User as UserIcon, Menu, X, Sun, Moon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useTheme } from "@/components/theme-provider";
+
+export function MainLayout({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+  const { signOut } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Close mobile menu on navigation
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location]);
+
+  const navItems = [
+    { href: "/dashboard", label: "Nadzorna ploča", icon: LayoutDashboard },
+    { href: "/chat", label: "Razgovaraj s učiteljem", icon: MessageCircle },
+    { href: "/kvizovi", label: "Kvizovi", icon: BrainCircuit },
+    { href: "/napredak", label: "Moj napredak", icon: TrendingUp },
+    { href: "/profil", label: "Profil", icon: UserIcon },
+  ];
+
+  const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+  const NavLinks = () => (
+    <div className="flex flex-col gap-2 w-full">
+      {navItems.map((item) => {
+        const isActive = location === item.href || location.startsWith(`${item.href}/`);
+        const Icon = item.icon;
+        
+        return (
+          <Link key={item.href} href={item.href}>
+            <div
+              data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all cursor-pointer font-medium ${
+                isActive 
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" 
+                  : "text-foreground/70 hover:bg-secondary hover:text-foreground"
+              }`}
+            >
+              <Icon size={20} className={isActive ? "text-primary-foreground" : "text-primary/70"} />
+              <span>{item.label}</span>
+            </div>
+          </Link>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <div className="min-h-[100dvh] flex bg-background">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col w-72 border-r bg-card h-screen sticky top-0">
+        <div className="p-6 flex items-center gap-3 border-b border-border/50">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
+            <BrainCircuit className="text-white" size={24} />
+          </div>
+          <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-br from-primary to-purple-600">
+            Pametni Učitelj
+          </span>
+        </div>
+        
+        <div className="flex-1 p-4 overflow-y-auto">
+          <div className="mb-6 px-4">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-4">Glavni izbornik</p>
+            <NavLinks />
+          </div>
+        </div>
+        
+        <div className="p-4 border-t border-border/50 flex flex-col gap-3">
+          <div className="flex items-center justify-between px-4 py-2 bg-secondary/50 rounded-xl">
+            <span className="text-sm font-medium text-muted-foreground">Izgled</span>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="h-8 w-8 rounded-full"
+              data-testid="button-theme-toggle"
+            >
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </Button>
+          </div>
+          <Button 
+            variant="outline" 
+            className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/20"
+            onClick={() => signOut({ redirectUrl: basePath || "/" })}
+            data-testid="button-logout"
+          >
+            Odjava
+          </Button>
+        </div>
+      </aside>
+
+      {/* Mobile Header & Main Content */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Mobile Header */}
+        <header className="md:hidden flex items-center justify-between p-4 border-b bg-card sticky top-0 z-50">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+              <BrainCircuit className="text-white" size={18} />
+            </div>
+            <span className="font-bold text-lg">Pametni Učitelj</span>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            </Button>
+            
+            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" data-testid="button-mobile-menu">
+                  <Menu size={24} />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-72 p-0 flex flex-col border-r-0">
+                <div className="p-6 flex items-center gap-3 border-b">
+                  <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+                    <BrainCircuit className="text-white" size={24} />
+                  </div>
+                  <span className="font-bold text-xl">Pametni Učitelj</span>
+                </div>
+                
+                <div className="flex-1 p-4">
+                  <NavLinks />
+                </div>
+                
+                <div className="p-4 border-t">
+                  <Button 
+                    variant="outline" 
+                    className="w-full text-destructive"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      signOut({ redirectUrl: basePath || "/" });
+                    }}
+                  >
+                    Odjava
+                  </Button>
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </header>
+
+        {/* Main Content Area */}
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full max-w-6xl mx-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

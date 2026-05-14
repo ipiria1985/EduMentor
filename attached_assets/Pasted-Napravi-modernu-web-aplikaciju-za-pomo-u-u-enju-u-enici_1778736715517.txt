@@ -1,0 +1,149 @@
+Napravi modernu web aplikaciju za pomoć u učenju učenicima od 5. razreda osnovne škole do 4. razreda srednje škole.
+Aplikacija mora biti potpuno na hrvatskom jeziku i imati AI chatbota koji pomaže učenicima učiti sve školske predmete kroz razgovor, objašnjenja, kvizove i prilagođene lekcije.
+Naziv aplikacije: “Pametni Učitelj AI”
+CILJ APLIKACIJE:
+Aplikacija treba omogućiti učeniku da:
+•	upiše razred 
+•	odabere predmet 
+•	napiše lekciju koju želi učiti 
+•	razgovara s AI chatbotom koji objašnjava gradivo jednostavno i prilagođeno uzrastu 
+•	dobije pitanja za vježbu 
+•	rješava kvizove 
+•	dobije sažetke lekcija 
+•	prati svoj napredak 
+PODRŽANI RAZREDI:
+•	5., 6., 7. i 8. razred osnovne škole 
+•	1., 2., 3. i 4. razred srednje škole 
+PREDMETI:
+•	Matematika 
+•	Hrvatski jezik 
+•	Engleski jezik 
+•	Njemački jezik 
+•	Fizika 
+•	Kemija 
+•	Biologija 
+•	Priroda 
+•	Povijest 
+•	Geografija 
+•	Informatika 
+•	Glazbena kultura 
+•	Likovna kultura 
+•	Sociologija 
+•	Psihologija 
+•	Filozofija 
+•	Politika i gospodarstvo 
+•	Latinski jezik 
+•	Ostali školski predmeti 
+GLAVNE FUNKCIONALNOSTI:
+1.	AI CHATBOT ZA UČENJE 
+•	učenik upisuje lekciju koju želi učiti 
+•	chatbot objašnjava lekciju korak po korak 
+•	koristi jednostavan jezik prilagođen dobi učenika 
+•	može davati primjere i zadatke 
+•	može postavljati pitanja učeniku 
+•	može generirati kvizove 
+•	može ponoviti gradivo na lakši način 
+•	chatbot treba biti prijateljski i motivirajući 
+2.	PAMETNO PRILAGOĐAVANJE 
+•	AI prilagođava težinu objašnjenja prema razredu učenika 
+•	osnovna škola = jednostavnije objašnjenje 
+•	srednja škola = detaljnije i naprednije objašnjenje 
+3.	KVIZOVI I TESTOVI 
+•	automatsko generiranje pitanja 
+•	višestruki izbor odgovora 
+•	točno/netočno 
+•	kratki odgovori 
+•	prikaz rezultata i bodova 
+4.	PRAĆENJE NAPRETKA 
+•	spremanje uspješno riješenih lekcija 
+•	statistika učenja 
+•	broj riješenih kvizova 
+•	postotak točnih odgovora 
+•	streak sustav za motivaciju 
+5.	KORISNIČKI RAČUNI 
+•	registracija i prijava 
+•	učenik ima svoj profil 
+•	spremanje povijesti učenja 
+6.	MODERAN DIZAJN 
+•	moderan UI 
+•	responsive dizajn za mobitel i računalo 
+•	lijepe animacije 
+•	tamni i svijetli način rada 
+•	dashboard sa statistikama 
+7.	TEHNOLOGIJE
+Koristi: 
+•	React frontend 
+•	Node.js backend 
+•	Express server 
+•	PostgreSQL baza 
+•	TailwindCSS 
+•	OpenAI API za AI chat 
+•	JWT autentifikacija 
+8.	STRUKTURA APLIKACIJE
+Napravi: 
+•	Login/Register stranicu 
+•	Dashboard 
+•	Chat stranicu 
+•	Kviz stranicu 
+•	Profil korisnika 
+•	Admin panel 
+•	API rute 
+•	Bazu podataka 
+•	Kompletan responsive dizajn 
+9.	AI FUNKCIONALNOSTI
+AI mora: 
+•	pamtiti kontekst razgovora 
+•	znati objasniti lekcije detaljno 
+•	generirati primjere 
+•	generirati domaće zadaće 
+•	generirati kvizove 
+•	pomoći učeniku korak po korak 
+•	odgovarati isključivo edukativno 
+10.	DODATNO
+Dodaj: 
+•	voice-to-text mogućnost 
+•	text-to-speech čitanje lekcija 
+•	dnevni izazov 
+•	sustav bedževa i nagrada 
+•	notifikacije za učenje 
+•	mogućnost učitavanja PDF skripti i bilježaka 
+•	AI sažimanje lekcija iz PDF-a 
+11.	SIGURNOST 
+•	sigurna autentifikacija 
+•	zaštita API ključeva 
+•	validacija podataka 
+•	rate limiting 
+•	zaštita od spama 
+12.	REPLIT ZAHTJEVI 
+•	aplikacija mora biti potpuno funkcionalna na Replitu 
+•	automatski kreiraj strukturu projekta 
+•	napiši sav potreban kod 
+•	kreiraj .env primjer 
+•	dodaj upute za pokretanje 
+•	dodaj seed podatke za testiranje 
+•	koristi moderne best practices 
+13.	UI STIL
+Želim moderan izgled poput: 
+•	Duolingo 
+•	Notion 
+•	ChatGPT 
+•	Khan Academy 
+Boje:
+•	plava 
+•	bijela 
+•	ljubičasta 
+•	moderni gradienti 
+14.	BONUS FUNKCIJE
+Ako je moguće dodaj: 
+•	AI generiranje skripti za učenje 
+•	multiplayer kviz između učenika 
+•	leaderboard 
+•	roditeljski pregled napretka 
+•	profesor dashboard 
+•	gamification sustav 
+Na kraju:
+•	generiraj cijeli projekt 
+•	napravi strukturu foldera 
+•	napiši sav kod 
+•	pripremi aplikaciju za deployment na Replit 
+•	objasni kako pokrenuti projekt korak po korak.

@@ -37,9 +37,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <Link key={item.href} href={item.href}>
             <div
               data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all cursor-pointer font-medium ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all cursor-pointer font-medium relative overflow-hidden ${
                 isActive 
-                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20" 
+                  ? "bg-gradient-to-r from-primary to-purple-600 text-primary-foreground shadow-md shadow-primary/30 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-white/50 before:shadow-[0_0_12px_rgba(255,255,255,0.8)]" 
                   : "text-foreground/70 hover:bg-secondary hover:text-foreground"
               }`}
             >
@@ -57,7 +57,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col w-72 border-r bg-card h-screen sticky top-0">
         <div className="p-6 flex items-center gap-3 border-b border-border/50">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/30 ring-4 ring-primary/20 relative">
+            <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md -z-10"></div>
             <BrainCircuit className="text-white" size={24} />
           </div>
           <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-br from-primary to-purple-600">
@@ -124,7 +125,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" className="w-72 p-0 flex flex-col border-r-0">
                 <div className="p-6 flex items-center gap-3 border-b">
-                  <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center ring-4 ring-primary/20 relative">
+                    <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md -z-10"></div>
                     <BrainCircuit className="text-white" size={24} />
                   </div>
                   <span className="font-bold text-xl">Pametni Učitelj</span>
@@ -152,7 +154,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full max-w-6xl mx-auto">
+        <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full max-w-6xl mx-auto animate-page-enter">
           {children}
         </main>
       </div>

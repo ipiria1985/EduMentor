@@ -1,0 +1,194 @@
+1. Dodaj “AI osjećaj” kroz mikroanimacije
+
+Trenutno sve djeluje statično.
+
+Dodaj:
+
+smooth hover animacije
+lagani glow iza buttona
+floating particles/background blobs
+AI typing efekt kod chata
+cards koje se lagano pomiču pri hoveru
+smooth page transitions
+
+Primjer:
+
+kada korisnik hovera “Započni avanturu”
+→ button dobije glow + lagani scale.
+
+To odmah daje “Apple/OpenAI” premium osjećaj.
+
+2. Hero sekcija treba vizualni centerpiece
+
+Landing page ima odličan tekst, ali fali fokus.
+
+Dodaj:
+
+3D ilustraciju AI učitelja
+animated dashboard preview
+floating school subjects
+ili “AI orb” efekt.
+
+Najbolje:
+desno od teksta prikazati:
+
+live chat preview
+quiz preview
+progress analytics.
+
+To odmah pokazuje što app radi bez čitanja.
+
+3. Dashboard izgleda previše “skeleton”
+
+Na snimci dashboard izgleda prazno.
+
+To je najveći minus za natjecanje.
+
+Dodaj:
+
+A) Heatmap napretka
+
+kao GitHub contribution graph.
+
+B) Daily streak
+
+🔥 “7 dana učenja”
+
+C) XP / Level sistem
+Level 12 učenik
++250 XP
+achievements.
+D) Personal AI insights
+
+Primjer:
+
+“Primjećujem da ti geometrija ide slabije od algebre.”
+
+To izgleda ultra napredno.
+
+4. Gamification bi vas mogao izdvojiti
+
+Na svjetskim natjecanjima suci vole:
+
+engagement
+retention
+psychology.
+
+Dodaj:
+
+bedževe
+achievements
+rankove
+leaderboard škole/prijatelja
+“daily challenge”
+mystery reward chest.
+
+Čak i male stvari daju OGROMAN premium osjećaj.
+
+5. Dodaj “glassmorphism”
+
+Trenutno je dosta flat.
+
+Probaj:
+
+blur pozadine
+translucent cards
+soft shadows
+gradient borders.
+
+Ali suptilno.
+
+Primjer:
+
+backdrop-filter: blur(16px);
+background: rgba(255,255,255,0.08);
+
+To odmah izgleda modernije.
+
+6. Dark mode je MUST
+
+Za tech natjecanje:
+dark mode = ogroman plus.
+
+Pogotovo s vašom ljubičastom bojom.
+
+Ljubičasti glow + dark UI
+→ izgledao bi brutalno.
+
+7. Dodaj AI voice / speech
+
+Ako imate vremena:
+
+text-to-speech
+voice assistant
+“objasni mi glasom”.
+
+To je feature koji suci pamte.
+
+8. Loading experience
+
+Top aplikacije imaju:
+
+beautiful loading states
+skeletons
+animated transitions.
+
+Nemoj nikad pokazati “prazno”.
+
+9. Personalizacija
+
+Dodaj:
+
+avatar učenika
+omiljeni predmeti
+AI personality
+“study mood”.
+
+Suci vole kada app djeluje “živ”.
+
+10. Storytelling na landing pageu
+
+Trenutno:
+“ovo je aplikacija”.
+
+Bolje:
+“ovo mijenja način učenja”.
+
+Dodaj sekcije:
+
+“Kako radi”
+“Zašto je drugačije”
+“AI prilagođava svakom učeniku”
+statistike
+testimonials.
+11. Najveći WOW feature koji možete dodati
+
+Ako stignete:
+
+“AI Whiteboard”
+
+Korisnik napiše:
+
+“Objasni Pitagorin poučak”
+
+AI:
+
+crta
+animira
+pokazuje korake.
+
+To bi na natjecanju bilo ogromno.
+
+12. Vizualno što bih JA odmah promijenio
+Landing page
+dodati gradient background blobs
+manje praznog prostora gore
+showcase app preview.
+Sidebar
+aktivni item neka ima glow
+hover animacije.
+Dashboard
+više boja
+charts
+activity
+progress rings

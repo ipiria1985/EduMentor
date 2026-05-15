@@ -295,7 +295,7 @@ export default function Dashboard() {
               <CardDescription>Tvoje posljednje lekcije</CardDescription>
             </CardHeader>
             <CardContent>
-              {recent && recent.length > 0 ? (
+              {Array.isArray(recent) && recent.length > 0 ? (
                 <div className="space-y-4">
                   {recent.map((activity: any) => (
                     <div key={activity.id} className="flex items-start gap-3 p-3 rounded-xl hover:bg-secondary transition-colors border border-transparent hover:border-border/50 group">

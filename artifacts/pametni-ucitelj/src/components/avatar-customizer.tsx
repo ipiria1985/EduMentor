@@ -56,10 +56,6 @@ const HAIR_COLORS = [
   { hex: "e8d5a3", label: "Plavuša"     },
   { hex: "c93305", label: "Crvena"      },
   { hex: "ab2a18", label: "Auburn"      },
-  { hex: "f4c4d0", label: "Ružičasta"   },
-  { hex: "4a90d9", label: "Plava"       },
-  { hex: "592454", label: "Ljubičasta"  },
-  { hex: "3eac2c", label: "Zelena"      },
   { hex: "ecdcbf", label: "Bijela"      },
   { hex: "b9a05f", label: "Sijeđa"      },
 ];
@@ -121,11 +117,10 @@ const CLOTHING_COLORS = [
 ];
 
 const FEATURES = [
-  { id: "",           label: "Čisto"    },
-  { id: "birthmark",  label: "Madeža"   },
-  { id: "blush",      label: "Rumenilo" },
-  { id: "freckles",   label: "Pjegice"  },
-  { id: "mustache",   label: "Brkovi"   },
+  { id: "",          label: "Čisto"    },
+  { id: "birthmark", label: "Madeža"   },
+  { id: "blush",     label: "Rumenilo" },
+  { id: "freckles",  label: "Pjegice"  },
 ];
 
 type CategoryId = "lice" | "kosa" | "dodaci" | "boje";

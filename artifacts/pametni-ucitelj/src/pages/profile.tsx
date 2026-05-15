@@ -9,12 +9,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { GRADES_OSNOVNA, GRADES_SREDNJA } from "@/lib/constants";
-import { Loader2, User, Award, ShieldCheck, Mail, Calendar, Pencil } from "lucide-react";
+import { Loader2, User, Award, ShieldCheck, Mail, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { useUser } from "@clerk/react";
 import { format } from "date-fns";
 import { hr } from "date-fns/locale";
-import { AvatarCustomizerDialog } from "@/components/avatar-customizer";
 
 const profileSchema = z.object({
   displayName: z.string().min(2, "Ime mora imati barem 2 znaka"),
@@ -24,12 +23,11 @@ const profileSchema = z.object({
 
 export default function Profile() {
   const { user } = useUser();
-  const { data: profile, isLoading: profileLoading, refetch: refetchProfile } = useGetMyProfile();
+  const { data: profile, isLoading: profileLoading } = useGetMyProfile();
   const { data: achievements, isLoading: achievementsLoading } = useListAchievements();
   const updateProfile = useUpdateMyProfile();
 
   const [isEditing, setIsEditing] = useState(false);
-  const [customizerOpen, setCustomizerOpen] = useState(false);
 
   const avatarUrl = profile?.avatarUrl || user?.imageUrl || null;
 
@@ -60,25 +58,6 @@ export default function Profile() {
     );
   };
 
-  const handleAvatarSave = async (url: string) => {
-    await new Promise<void>((resolve, reject) => {
-      updateProfile.mutate(
-        { data: { avatarUrl: url } as any },
-        {
-          onSuccess: () => {
-            toast.success("Avatar je uspješno promijenjen!");
-            refetchProfile();
-            resolve();
-          },
-          onError: () => {
-            toast.error("Greška pri spremi avatara.");
-            reject(new Error("failed"));
-          },
-        }
-      );
-    });
-  };
-
   if (profileLoading || achievementsLoading) {
     return (
       <div className="flex items-center justify-center h-full min-h-[50vh]">
@@ -103,34 +82,13 @@ export default function Profile() {
 
             <div className="px-6 pb-6">
               <div className="flex items-end justify-between -mt-12 mb-4">
-                {/* Avatar with hover-edit overlay */}
-                <div className="relative group cursor-pointer" onClick={() => setCustomizerOpen(true)}>
-                  <div className="w-24 h-24 rounded-full border-4 border-card bg-secondary flex items-center justify-center overflow-hidden shadow-lg">
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-                    ) : (
-                      <User size={40} className="text-muted-foreground" />
-                    )}
-                  </div>
-                  <div
-                    className="absolute inset-0 rounded-full bg-black/0 group-hover:bg-black/45 flex items-center justify-center transition-all duration-200"
-                    data-testid="button-edit-avatar"
-                  >
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full p-1.5 shadow">
-                      <Pencil size={14} className="text-foreground" />
-                    </div>
-                  </div>
+                <div className="w-24 h-24 rounded-full border-4 border-card bg-secondary flex items-center justify-center overflow-hidden shadow-lg">
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={40} className="text-muted-foreground" />
+                  )}
                 </div>
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="rounded-full text-xs gap-1.5 mb-1"
-                  onClick={() => setCustomizerOpen(true)}
-                  data-testid="button-change-avatar"
-                >
-                  <Pencil size={12} /> Uredi lik
-                </Button>
               </div>
 
               <h2 className="text-xl font-bold truncate">{profile?.displayName || user?.firstName || "Učenik"}</h2>
@@ -304,14 +262,6 @@ export default function Profile() {
           </Card>
         </div>
       </div>
-
-      {/* Full character customizer */}
-      <AvatarCustomizerDialog
-        open={customizerOpen}
-        currentUrl={profile?.avatarUrl}
-        onSave={handleAvatarSave}
-        onClose={() => setCustomizerOpen(false)}
-      />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams, useLocation } from "wouter";
-import { useGetOpenaiConversation } from "@workspace/api-client-react";
+import { useGetOpenaiConversation, getGetOpenaiConversationQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,6 +21,7 @@ export default function ActiveChat() {
   
   const { data: conversation, isLoading, refetch } = useGetOpenaiConversation(conversationId, {
     query: {
+      queryKey: getGetOpenaiConversationQueryKey(conversationId),
       enabled: !!id && !isNaN(conversationId),
     }
   });

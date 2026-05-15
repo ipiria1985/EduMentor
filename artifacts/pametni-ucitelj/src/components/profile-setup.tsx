@@ -69,7 +69,7 @@ export function ProfileSetupModal() {
 
   return (
     <Dialog open={!!needsSetup}>
-      <DialogContent className="sm:max-w-[425px]" hideCloseButton>
+      <DialogContent className="sm:max-w-[425px] [&>button:last-child]:hidden">
         <DialogHeader>
           <DialogTitle className="text-2xl text-center">Dobrodošli u Pametni Učitelj!</DialogTitle>
           <DialogDescription className="text-center">

@@ -232,9 +232,8 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
       <DialogContent
-        className="p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl"
+        className="p-0 gap-0 overflow-hidden rounded-3xl border-0 shadow-2xl [&>button:last-child]:hidden"
         style={{ maxWidth: 480, width: "100%" }}
-        hideCloseButton
       >
         {/* ── Header ── */}
         <div className="flex items-center justify-between px-5 pt-5 pb-2">

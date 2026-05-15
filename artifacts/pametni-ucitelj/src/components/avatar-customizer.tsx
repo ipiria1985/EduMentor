@@ -60,9 +60,27 @@ const HAIR_COLORS = [
   { hex: "b9a05f", label: "Sijeđa"      },
 ];
 
-const EYE_COUNT   = 26;
-const BROW_COUNT  = 15;
-const MOUTH_COUNT = 30;
+// Only friendly/cute variants — squinted, angry, or sad-looking ones excluded
+const EYES = [
+  "variant01","variant02","variant03","variant04","variant05",
+  "variant06","variant07","variant08","variant10","variant11",
+  "variant17","variant18","variant19","variant20","variant22",
+  "variant23","variant24","variant25","variant26",
+];
+
+// Simple arched/raised brows only — inward-angled "angry" brows excluded
+const EYEBROWS = [
+  "variant01","variant02","variant03","variant04","variant05","variant06",
+];
+
+// Smiling / neutral mouths only — frowning ones excluded
+const MOUTHS = [
+  "variant01","variant02","variant03","variant04","variant05",
+  "variant06","variant07","variant08","variant09","variant10",
+  "variant14","variant15","variant16","variant17","variant18",
+  "variant22","variant23","variant26","variant27","variant28",
+  "variant29","variant30",
+];
 
 const ACCESSORIES = [
   { id: "",          label: "Bez"        },
@@ -131,10 +149,6 @@ const CATEGORIES: { id: CategoryId; label: string; icon: React.ReactNode }[] = [
   { id: "dodaci", label: "Dodaci", icon: <Glasses  size={20} /> },
   { id: "boje",   label: "Boje",   icon: <Palette  size={20} /> },
 ];
-
-function variantId(n: number) {
-  return `variant${String(n).padStart(2, "0")}`;
-}
 
 // ─── Small helpers ─────────────────────────────────────────────────────────
 
@@ -215,9 +229,9 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
       skinColor:        rand(SKIN_COLORS).hex,
       hairStyle:        rand(pool),
       hairColor:        rand(HAIR_COLORS).hex,
-      eyes:             variantId(Math.ceil(Math.random() * EYE_COUNT)),
-      eyebrows:         variantId(Math.ceil(Math.random() * BROW_COUNT)),
-      mouth:            variantId(Math.ceil(Math.random() * MOUTH_COUNT)),
+      eyes:             rand(EYES),
+      eyebrows:         rand(EYEBROWS),
+      mouth:            rand(MOUTHS),
       accessories:      rand(ACCESSORIES).id,
       accessoriesColor: rand(ACCESSORY_COLORS).hex,
       clothingColor:    rand(CLOTHING_COLORS).hex,
@@ -238,25 +252,19 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
   const hairPool = cfg.gender === "ženski" ? HAIR_FEMALE : HAIR_MALE;
 
   const eyeOptions = useMemo(() =>
-    Array.from({ length: EYE_COUNT }, (_, i) => {
-      const id = variantId(i + 1);
-      return { id, url: buildAvatarUrl(cfg, { eyes: id }) };
+    EYES.map((id) => ({ id, url: buildAvatarUrl(cfg, { eyes: id }) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
+    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   const browOptions = useMemo(() =>
-    Array.from({ length: BROW_COUNT }, (_, i) => {
-      const id = variantId(i + 1);
-      return { id, url: buildAvatarUrl(cfg, { eyebrows: id }) };
+    EYEBROWS.map((id) => ({ id, url: buildAvatarUrl(cfg, { eyebrows: id }) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
+    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   const mouthOptions = useMemo(() =>
-    Array.from({ length: MOUTH_COUNT }, (_, i) => {
-      const id = variantId(i + 1);
-      return { id, url: buildAvatarUrl(cfg, { mouth: id }) };
+    MOUTHS.map((id) => ({ id, url: buildAvatarUrl(cfg, { mouth: id }) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    }), [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
+    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   const hairOptions = useMemo(() =>
     hairPool.map((id) => ({ id, url: buildAvatarUrl(cfg, { hairStyle: id }) })),

@@ -1,82 +1,10 @@
 import { useState, useCallback, useMemo } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Loader2, Shuffle, X, Check, Palette, Smile, Scissors, Glasses, Shirt } from "lucide-react";
+import { Loader2, Shuffle, X, Check, Palette, Smile, Scissors, Glasses } from "lucide-react";
+import { buildAvatarUrl, parseAvatarUrl, type AvatarConfig, type Gender } from "./avatar-utils";
 
-// ─── Types ─────────────────────────────────────────────────────────────────
-
-export interface AvatarConfig {
-  seed: string;
-  backgroundColor: string;
-  skinColor: string;
-  hairStyle: string;
-  hairColor: string;
-  eyes: string;
-  eyebrows: string;
-  mouth: string;
-  accessories: string;
-  accessoriesColor: string;
-  clothingColor: string;
-  features: string;
-}
-
-// ─── URL builder ───────────────────────────────────────────────────────────
-
-export function buildAvatarUrl(cfg: AvatarConfig, overrides: Partial<AvatarConfig> = {}): string {
-  const c = { ...cfg, ...overrides };
-  const p = new URLSearchParams();
-  p.set("seed", c.seed || "custom");
-  if (c.backgroundColor && c.backgroundColor !== "transparent") p.set("backgroundColor", c.backgroundColor);
-  if (c.skinColor)        p.set("skinColor", c.skinColor);
-  if (c.hairStyle)        p.set("hair", c.hairStyle);
-  if (c.hairColor)        p.set("hairColor", c.hairColor);
-  if (c.eyes)             p.set("eyes", c.eyes);
-  if (c.eyebrows)         p.set("eyebrows", c.eyebrows);
-  if (c.mouth)            p.set("mouth", c.mouth);
-  if (c.accessories)      p.set("accessories", c.accessories);
-  if (c.accessoriesColor) p.set("accessoriesColor", c.accessoriesColor);
-  if (c.clothingColor)    p.set("clothingColor", c.clothingColor);
-  if (c.features)         p.set("features", c.features);
-  return `https://api.dicebear.com/9.x/adventurer/svg?${p.toString()}`;
-}
-
-export function parseAvatarUrl(url: string | null | undefined): AvatarConfig {
-  const defaults: AvatarConfig = {
-    seed: "Ucenik",
-    backgroundColor: "b6e3f4",
-    skinColor: "f2d3b1",
-    hairStyle: "long01",
-    hairColor: "562306",
-    eyes: "variant01",
-    eyebrows: "variant01",
-    mouth: "variant04",
-    accessories: "",
-    accessoriesColor: "f5d269",
-    clothingColor: "5bc0f8",
-    features: "",
-  };
-  if (!url || !url.includes("dicebear")) return defaults;
-  try {
-    const [, query] = url.split("?");
-    const p = new URLSearchParams(query || "");
-    return {
-      seed:             p.get("seed")             || defaults.seed,
-      backgroundColor:  p.get("backgroundColor")  || defaults.backgroundColor,
-      skinColor:        p.get("skinColor")         || defaults.skinColor,
-      hairStyle:        p.get("hair")              || defaults.hairStyle,
-      hairColor:        p.get("hairColor")         || defaults.hairColor,
-      eyes:             p.get("eyes")              || defaults.eyes,
-      eyebrows:         p.get("eyebrows")          || defaults.eyebrows,
-      mouth:            p.get("mouth")             || defaults.mouth,
-      accessories:      p.get("accessories")       || defaults.accessories,
-      accessoriesColor: p.get("accessoriesColor")  || defaults.accessoriesColor,
-      clothingColor:    p.get("clothingColor")     || defaults.clothingColor,
-      features:         p.get("features")          || defaults.features,
-    };
-  } catch {
-    return defaults;
-  }
-}
+export type { AvatarConfig, Gender };
 
 // ─── Option data ───────────────────────────────────────────────────────────
 
@@ -91,13 +19,33 @@ const SKIN_COLORS = [
   { hex: "fd9841", label: "Zlatna"     },
 ];
 
-const HAIR_STYLES = [
-  "short01","short02","short03","short04","short05","short06",
-  "short07","short08","short09","short10","short11","short12",
+const HAIR_FEMALE = [
   "long01","long02","long03","long04","long05","long06",
   "long07","long08","long09","long10","long11","long12",
-  "pixie",
+  "pixie","short09","short10","short11","short12",
 ];
+const HAIR_MALE = [
+  "short01","short02","short03","short04","short05","short06",
+  "short07","short08","short09","short10","short11","short12",
+  "pixie","long01","long02","long03",
+];
+
+const FEMALE_DEFAULTS: Partial<AvatarConfig> = {
+  gender: "ženski",
+  hairStyle: "long01",
+  hairColor: "562306",
+  features: "",
+  accessories: "",
+  clothingColor: "f48fb1",
+};
+const MALE_DEFAULTS: Partial<AvatarConfig> = {
+  gender: "muški",
+  hairStyle: "short01",
+  hairColor: "0e0e0e",
+  features: "",
+  accessories: "",
+  clothingColor: "264f8f",
+};
 
 const HAIR_COLORS = [
   { hex: "0e0e0e", label: "Crna"        },
@@ -121,26 +69,26 @@ const BROW_COUNT  = 15;
 const MOUTH_COUNT = 30;
 
 const ACCESSORIES = [
-  { id: "",           label: "Bez" },
-  { id: "glasses",    label: "Naočale 1" },
-  { id: "glasses2",   label: "Naočale 2" },
-  { id: "glasses3",   label: "Naočale 3" },
-  { id: "glasses4",   label: "Naočale 4" },
-  { id: "glasses5",   label: "Naočale 5" },
-  { id: "earrings",   label: "Naušnice 1" },
-  { id: "earrings2",  label: "Naušnice 2" },
-  { id: "earrings3",  label: "Naušnice 3" },
+  { id: "",          label: "Bez"        },
+  { id: "glasses",   label: "Naočale 1"  },
+  { id: "glasses2",  label: "Naočale 2"  },
+  { id: "glasses3",  label: "Naočale 3"  },
+  { id: "glasses4",  label: "Naočale 4"  },
+  { id: "glasses5",  label: "Naočale 5"  },
+  { id: "earrings",  label: "Naušnice 1" },
+  { id: "earrings2", label: "Naušnice 2" },
+  { id: "earrings3", label: "Naušnice 3" },
 ];
 
 const ACCESSORY_COLORS = [
-  { hex: "f5d269", label: "Zlatna"     },
-  { hex: "c0c0c0", label: "Srebrna"    },
-  { hex: "222222", label: "Crna"       },
-  { hex: "4a90d9", label: "Plava"      },
-  { hex: "e74c3c", label: "Crvena"     },
-  { hex: "2ecc71", label: "Zelena"     },
-  { hex: "ff69b4", label: "Ružičasta"  },
-  { hex: "e67e22", label: "Narančasta" },
+  { hex: "f5d269", label: "Zlatna"      },
+  { hex: "c0c0c0", label: "Srebrna"     },
+  { hex: "222222", label: "Crna"        },
+  { hex: "4a90d9", label: "Plava"       },
+  { hex: "e74c3c", label: "Crvena"      },
+  { hex: "2ecc71", label: "Zelena"      },
+  { hex: "ff69b4", label: "Ružičasta"   },
+  { hex: "e67e22", label: "Narančasta"  },
 ];
 
 const BG_COLORS = [
@@ -173,31 +121,28 @@ const CLOTHING_COLORS = [
 ];
 
 const FEATURES = [
-  { id: "",           label: "Čisto" },
-  { id: "birthmark",  label: "Madeža" },
+  { id: "",           label: "Čisto"    },
+  { id: "birthmark",  label: "Madeža"   },
   { id: "blush",      label: "Rumenilo" },
-  { id: "freckles",   label: "Pjegice" },
-  { id: "mustache",   label: "Brkovi" },
+  { id: "freckles",   label: "Pjegice"  },
+  { id: "mustache",   label: "Brkovi"   },
 ];
-
-// ─── Category config ───────────────────────────────────────────────────────
 
 type CategoryId = "lice" | "kosa" | "dodaci" | "boje";
 
 const CATEGORIES: { id: CategoryId; label: string; icon: React.ReactNode }[] = [
-  { id: "lice",   label: "Lice",    icon: <Smile   size={20} /> },
-  { id: "kosa",   label: "Kosa",    icon: <Scissors size={20} /> },
-  { id: "dodaci", label: "Dodaci",  icon: <Glasses  size={20} /> },
-  { id: "boje",   label: "Boje",    icon: <Palette  size={20} /> },
+  { id: "lice",   label: "Lice",   icon: <Smile    size={20} /> },
+  { id: "kosa",   label: "Kosa",   icon: <Scissors size={20} /> },
+  { id: "dodaci", label: "Dodaci", icon: <Glasses  size={20} /> },
+  { id: "boje",   label: "Boje",   icon: <Palette  size={20} /> },
 ];
-
-// ─── Small helpers ─────────────────────────────────────────────────────────
 
 function variantId(n: number) {
   return `variant${String(n).padStart(2, "0")}`;
 }
 
-/** A colour circle swatch */
+// ─── Small helpers ─────────────────────────────────────────────────────────
+
 function Swatch({ hex, label, selected, onClick }: {
   hex: string; label: string; selected: boolean; onClick: () => void;
 }) {
@@ -208,7 +153,7 @@ function Swatch({ hex, label, selected, onClick }: {
       className={`relative w-9 h-9 rounded-full transition-all duration-150 hover:scale-110 focus:outline-none ${
         selected ? "ring-[3px] ring-offset-2 ring-primary scale-110" : "ring-1 ring-black/10"
       }`}
-      style={{ background: hex === "transparent" ? "conic-gradient(#ccc 90deg, white 90deg 180deg, #ccc 180deg 270deg, white 270deg)" : `#${hex}` }}
+      style={{ background: `#${hex}` }}
     >
       {selected && (
         <span className="absolute inset-0 flex items-center justify-center">
@@ -219,7 +164,6 @@ function Swatch({ hex, label, selected, onClick }: {
   );
 }
 
-/** A mini-avatar tile showing a live DiceBear preview for an option */
 function AvatarTile({ url, selected, onClick, label }: {
   url: string; selected: boolean; onClick: () => void; label: string;
 }) {
@@ -227,9 +171,9 @@ function AvatarTile({ url, selected, onClick, label }: {
     <button
       title={label}
       onClick={onClick}
-      className={`relative flex flex-col items-center rounded-2xl p-1 transition-all duration-150 hover:scale-105 focus:outline-none ${
+      className={`relative rounded-2xl p-1 transition-all duration-150 hover:scale-105 focus:outline-none ${
         selected
-          ? "ring-[3px] ring-primary bg-primary/8 scale-105 shadow-lg shadow-primary/20"
+          ? "ring-[3px] ring-primary bg-primary/5 scale-105 shadow-lg shadow-primary/20"
           : "ring-1 ring-black/8 bg-white/60 hover:ring-primary/40 hover:bg-primary/5"
       }`}
     >
@@ -261,13 +205,20 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
     setCfg((prev) => ({ ...prev, [key]: val }));
   }, []);
 
+  const switchGender = (gender: Gender) => {
+    const patch = gender === "ženski" ? FEMALE_DEFAULTS : MALE_DEFAULTS;
+    setCfg((prev) => ({ ...prev, ...patch }));
+  };
+
   const randomize = () => {
     const rand = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
-    setCfg({
-      seed: Math.random().toString(36).slice(2, 8),
-      backgroundColor: rand(BG_COLORS).hex,
+    const pool = cfg.gender === "ženski" ? HAIR_FEMALE : HAIR_MALE;
+    setCfg((prev) => ({
+      ...prev,
+      seed:             Math.random().toString(36).slice(2, 8),
+      backgroundColor:  rand(BG_COLORS).hex,
       skinColor:        rand(SKIN_COLORS).hex,
-      hairStyle:        rand(HAIR_STYLES),
+      hairStyle:        rand(pool),
       hairColor:        rand(HAIR_COLORS).hex,
       eyes:             variantId(Math.ceil(Math.random() * EYE_COUNT)),
       eyebrows:         variantId(Math.ceil(Math.random() * BROW_COUNT)),
@@ -276,7 +227,7 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
       accessoriesColor: rand(ACCESSORY_COLORS).hex,
       clothingColor:    rand(CLOTHING_COLORS).hex,
       features:         rand(FEATURES).id,
-    });
+    }));
   };
 
   const handleSave = async () => {
@@ -289,36 +240,42 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
   };
 
   const previewUrl = useMemo(() => buildAvatarUrl(cfg), [cfg]);
+  const hairPool = cfg.gender === "ženski" ? HAIR_FEMALE : HAIR_MALE;
 
-  // Generate mini-avatar URLs for each option so users see real previews
   const eyeOptions = useMemo(() =>
     Array.from({ length: EYE_COUNT }, (_, i) => {
       const id = variantId(i + 1);
       return { id, url: buildAvatarUrl(cfg, { eyes: id }) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   const browOptions = useMemo(() =>
     Array.from({ length: BROW_COUNT }, (_, i) => {
       const id = variantId(i + 1);
       return { id, url: buildAvatarUrl(cfg, { eyebrows: id }) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   const mouthOptions = useMemo(() =>
     Array.from({ length: MOUTH_COUNT }, (_, i) => {
       const id = variantId(i + 1);
       return { id, url: buildAvatarUrl(cfg, { mouth: id }) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }), [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   const hairOptions = useMemo(() =>
-    HAIR_STYLES.map((id) => ({ id, url: buildAvatarUrl(cfg, { hairStyle: id }) })),
-    [cfg.skinColor, cfg.hairColor, cfg.backgroundColor]);
+    hairPool.map((id) => ({ id, url: buildAvatarUrl(cfg, { hairStyle: id }) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cfg.skinColor, cfg.hairColor, cfg.backgroundColor, cfg.gender]);
 
   const accessoryOptions = useMemo(() =>
     ACCESSORIES.map((a) => ({ ...a, url: buildAvatarUrl(cfg, { accessories: a.id }) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor, cfg.accessoriesColor]);
 
   const featureOptions = useMemo(() =>
     FEATURES.map((f) => ({ ...f, url: buildAvatarUrl(cfg, { features: f.id }) })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   return (
@@ -329,51 +286,67 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
         hideCloseButton
       >
         {/* ── Header ── */}
-        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between px-5 pt-5 pb-2">
           <h2 className="text-lg font-bold">Uredi lik</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <Button
-              variant="ghost"
-              size="icon"
+              variant="ghost" size="icon"
               className="rounded-full text-muted-foreground hover:text-foreground"
               onClick={randomize}
-              data-testid="button-randomize-avatar"
               title="Slučajno"
+              data-testid="button-randomize-avatar"
             >
-              <Shuffle size={18} />
+              <Shuffle size={17} />
             </Button>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="ghost" size="icon"
               className="rounded-full text-muted-foreground hover:text-foreground"
               onClick={onClose}
             >
-              <X size={18} />
+              <X size={17} />
             </Button>
+          </div>
+        </div>
+
+        {/* ── Gender toggle ── */}
+        <div className="flex justify-center px-5 pb-3">
+          <div className="flex gap-1 p-1 bg-secondary rounded-2xl">
+            {(["ženski", "muški"] as Gender[]).map((g) => {
+              const active = cfg.gender === g;
+              return (
+                <button
+                  key={g}
+                  onClick={() => switchGender(g)}
+                  data-testid={`button-gender-${g}`}
+                  className={`flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-semibold transition-all duration-200 ${
+                    active
+                      ? "bg-card shadow-md text-foreground scale-[1.02]"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span className="text-base">{g === "ženski" ? "👧" : "👦"}</span>
+                  {g === "ženski" ? "Ženski" : "Muški"}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* ── Live preview ── */}
-        <div className="flex justify-center py-4 bg-gradient-to-b from-secondary/30 to-transparent">
+        <div className="flex justify-center py-3 bg-gradient-to-b from-secondary/30 to-transparent">
           <div
-            className="relative w-36 h-36 rounded-full ring-4 ring-white shadow-xl overflow-hidden transition-all duration-300"
+            className="w-32 h-32 rounded-full ring-4 ring-white shadow-xl overflow-hidden transition-all duration-300"
             style={{ backgroundColor: cfg.backgroundColor !== "transparent" ? `#${cfg.backgroundColor}` : "#f0f0f0" }}
           >
-            <img
-              key={previewUrl}
-              src={previewUrl}
-              alt="Pregled"
-              className="w-full h-full object-contain"
-            />
+            <img key={previewUrl} src={previewUrl} alt="Pregled" className="w-full h-full object-contain" />
           </div>
         </div>
 
-        {/* ── Options panel (scrollable) ── */}
-        <div className="overflow-y-auto px-4 pb-2" style={{ maxHeight: 340, minHeight: 280 }}>
+        {/* ── Options panel ── */}
+        <div className="overflow-y-auto px-4 pb-2" style={{ maxHeight: 300, minHeight: 250 }}>
 
           {activeCategory === "lice" && (
             <div className="space-y-5 py-2">
-              {/* Skin tone */}
               <section>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Ton kože</p>
                 <div className="flex flex-wrap gap-2.5">
@@ -382,7 +355,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
                   ))}
                 </div>
               </section>
-              {/* Eyes */}
               <section>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Oči</p>
                 <div className="grid grid-cols-6 gap-1.5">
@@ -391,7 +363,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
                   ))}
                 </div>
               </section>
-              {/* Eyebrows */}
               <section>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Obrve</p>
                 <div className="grid grid-cols-6 gap-1.5">
@@ -400,7 +371,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
                   ))}
                 </div>
               </section>
-              {/* Mouth */}
               <section>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Usta</p>
                 <div className="grid grid-cols-6 gap-1.5">
@@ -409,7 +379,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
                   ))}
                 </div>
               </section>
-              {/* Features */}
               <section>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Detalj lica</p>
                 <div className="grid grid-cols-5 gap-1.5">
@@ -424,7 +393,9 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
           {activeCategory === "kosa" && (
             <div className="space-y-5 py-2">
               <section>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Frizura</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">
+                  Frizura — {cfg.gender === "ženski" ? "ženske" : "muške"} opcije
+                </p>
                 <div className="grid grid-cols-5 gap-2">
                   {hairOptions.map((o) => (
                     <AvatarTile key={o.id} url={o.url} label={o.id} selected={cfg.hairStyle === o.id} onClick={() => set("hairStyle", o.id)} />
@@ -487,42 +458,35 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
           )}
         </div>
 
-        {/* ── Bottom category bar ── */}
+        {/* ── Bottom nav bar ── */}
         <div className="border-t bg-card">
-          <div className="grid grid-cols-4 gap-0">
+          <div className="grid grid-cols-4">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
                 data-testid={`tab-category-${cat.id}`}
                 className={`flex flex-col items-center gap-1 py-3 transition-all ${
-                  activeCategory === cat.id
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground"
+                  activeCategory === cat.id ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <div className={`transition-transform ${activeCategory === cat.id ? "scale-110" : ""}`}>
+                <div className={`transition-transform duration-150 ${activeCategory === cat.id ? "scale-110" : ""}`}>
                   {cat.icon}
                 </div>
-                <span className={`text-[10px] font-semibold ${activeCategory === cat.id ? "text-primary" : ""}`}>
-                  {cat.label}
-                </span>
-                {activeCategory === cat.id && (
-                  <div className="w-5 h-0.5 rounded-full bg-primary -mt-0.5" />
-                )}
+                <span className="text-[10px] font-semibold">{cat.label}</span>
+                {activeCategory === cat.id && <div className="w-5 h-0.5 rounded-full bg-primary -mt-0.5" />}
               </button>
             ))}
           </div>
 
-          {/* Save button */}
-          <div className="px-4 pb-4 pt-2">
+          <div className="px-4 pb-4 pt-1">
             <Button
-              className="w-full rounded-2xl h-11 text-base font-semibold shadow-lg shadow-primary/25"
+              className="w-full rounded-2xl h-11 text-base font-semibold shadow-lg shadow-primary/20"
               onClick={handleSave}
               disabled={saving}
               data-testid="button-save-avatar"
             >
-              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Spremi lik
             </Button>
           </div>

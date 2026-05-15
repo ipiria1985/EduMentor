@@ -1,7 +1,7 @@
 import { useState, useCallback, useMemo } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Loader2, Shuffle, X, Check, Palette, Smile, Scissors, Glasses } from "lucide-react";
+import { Loader2, Shuffle, X, Check, Palette, Scissors, Glasses } from "lucide-react";
 import { buildAvatarUrl, parseAvatarUrl, type AvatarConfig, type Gender } from "./avatar-utils";
 
 export type { AvatarConfig, Gender };
@@ -60,27 +60,6 @@ const HAIR_COLORS = [
   { hex: "b9a05f", label: "Sijeđa"      },
 ];
 
-// Only friendly/cute variants — squinted, angry, or sad-looking ones excluded
-const EYES = [
-  "variant01","variant02","variant03","variant04","variant05",
-  "variant06","variant07","variant08","variant10","variant11",
-  "variant17","variant18","variant19","variant20","variant22",
-  "variant23","variant24","variant25","variant26",
-];
-
-// Simple arched/raised brows only — inward-angled "angry" brows excluded
-const EYEBROWS = [
-  "variant01","variant02","variant03","variant04","variant05","variant06",
-];
-
-// Smiling / neutral mouths only — frowning ones excluded
-const MOUTHS = [
-  "variant01","variant02","variant03","variant04","variant05",
-  "variant06","variant07","variant08","variant09","variant10",
-  "variant14","variant15","variant16","variant17","variant18",
-  "variant22","variant23","variant26","variant27","variant28",
-  "variant29","variant30",
-];
 
 const ACCESSORIES = [
   { id: "",          label: "Bez"        },
@@ -134,17 +113,9 @@ const CLOTHING_COLORS = [
   { hex: "9e9e9e", label: "Siva"        },
 ];
 
-const FEATURES = [
-  { id: "",          label: "Čisto"    },
-  { id: "birthmark", label: "Madeža"   },
-  { id: "blush",     label: "Rumenilo" },
-  { id: "freckles",  label: "Pjegice"  },
-];
-
-type CategoryId = "lice" | "kosa" | "dodaci" | "boje";
+type CategoryId = "kosa" | "dodaci" | "boje";
 
 const CATEGORIES: { id: CategoryId; label: string; icon: React.ReactNode }[] = [
-  { id: "lice",   label: "Lice",   icon: <Smile    size={20} /> },
   { id: "kosa",   label: "Kosa",   icon: <Scissors size={20} /> },
   { id: "dodaci", label: "Dodaci", icon: <Glasses  size={20} /> },
   { id: "boje",   label: "Boje",   icon: <Palette  size={20} /> },
@@ -208,7 +179,7 @@ interface Props {
 export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Props) {
   const [cfg, setCfg] = useState<AvatarConfig>(() => parseAvatarUrl(currentUrl));
   const [saving, setSaving] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<CategoryId>("lice");
+  const [activeCategory, setActiveCategory] = useState<CategoryId>("kosa");
 
   const set = useCallback(<K extends keyof AvatarConfig>(key: K, val: AvatarConfig[K]) => {
     setCfg((prev) => ({ ...prev, [key]: val }));
@@ -229,13 +200,9 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
       skinColor:        rand(SKIN_COLORS).hex,
       hairStyle:        rand(pool),
       hairColor:        rand(HAIR_COLORS).hex,
-      eyes:             rand(EYES),
-      eyebrows:         rand(EYEBROWS),
-      mouth:            rand(MOUTHS),
       accessories:      rand(ACCESSORIES).id,
       accessoriesColor: rand(ACCESSORY_COLORS).hex,
       clothingColor:    rand(CLOTHING_COLORS).hex,
-      features:         rand(FEATURES).id,
     }));
   };
 
@@ -251,21 +218,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
   const previewUrl = useMemo(() => buildAvatarUrl(cfg), [cfg]);
   const hairPool = cfg.gender === "ženski" ? HAIR_FEMALE : HAIR_MALE;
 
-  const eyeOptions = useMemo(() =>
-    EYES.map((id) => ({ id, url: buildAvatarUrl(cfg, { eyes: id }) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
-
-  const browOptions = useMemo(() =>
-    EYEBROWS.map((id) => ({ id, url: buildAvatarUrl(cfg, { eyebrows: id }) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
-
-  const mouthOptions = useMemo(() =>
-    MOUTHS.map((id) => ({ id, url: buildAvatarUrl(cfg, { mouth: id }) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
-
   const hairOptions = useMemo(() =>
     hairPool.map((id) => ({ id, url: buildAvatarUrl(cfg, { hairStyle: id }) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -276,10 +228,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor, cfg.accessoriesColor]);
 
-  const featureOptions = useMemo(() =>
-    FEATURES.map((f) => ({ ...f, url: buildAvatarUrl(cfg, { features: f.id }) })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cfg.skinColor, cfg.hairStyle, cfg.hairColor, cfg.backgroundColor]);
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -348,51 +296,6 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
         {/* ── Options panel ── */}
         <div className="overflow-y-auto px-4 pb-2" style={{ maxHeight: 300, minHeight: 250 }}>
 
-          {activeCategory === "lice" && (
-            <div className="space-y-5 py-2">
-              <section>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Ton kože</p>
-                <div className="flex flex-wrap gap-2.5">
-                  {SKIN_COLORS.map((c) => (
-                    <Swatch key={c.hex} {...c} selected={cfg.skinColor === c.hex} onClick={() => set("skinColor", c.hex)} />
-                  ))}
-                </div>
-              </section>
-              <section>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Oči</p>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {eyeOptions.map((o) => (
-                    <AvatarTile key={o.id} url={o.url} label={`Oči ${o.id}`} selected={cfg.eyes === o.id} onClick={() => set("eyes", o.id)} />
-                  ))}
-                </div>
-              </section>
-              <section>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Obrve</p>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {browOptions.map((o) => (
-                    <AvatarTile key={o.id} url={o.url} label={`Obrve ${o.id}`} selected={cfg.eyebrows === o.id} onClick={() => set("eyebrows", o.id)} />
-                  ))}
-                </div>
-              </section>
-              <section>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Usta</p>
-                <div className="grid grid-cols-6 gap-1.5">
-                  {mouthOptions.map((o) => (
-                    <AvatarTile key={o.id} url={o.url} label={`Usta ${o.id}`} selected={cfg.mouth === o.id} onClick={() => set("mouth", o.id)} />
-                  ))}
-                </div>
-              </section>
-              <section>
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Detalj lica</p>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {featureOptions.map((o) => (
-                    <AvatarTile key={o.id} url={o.url} label={o.label} selected={cfg.features === o.id} onClick={() => set("features", o.id)} />
-                  ))}
-                </div>
-              </section>
-            </div>
-          )}
-
           {activeCategory === "kosa" && (
             <div className="space-y-5 py-2">
               <section>
@@ -442,6 +345,14 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
           {activeCategory === "boje" && (
             <div className="space-y-5 py-2">
               <section>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Ton kože</p>
+                <div className="flex flex-wrap gap-2.5">
+                  {SKIN_COLORS.map((c) => (
+                    <Swatch key={c.hex} {...c} selected={cfg.skinColor === c.hex} onClick={() => set("skinColor", c.hex)} />
+                  ))}
+                </div>
+              </section>
+              <section>
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2.5">Pozadina</p>
                 <div className="flex flex-wrap gap-2.5">
                   {BG_COLORS.map((c) => (
@@ -463,7 +374,7 @@ export function AvatarCustomizerDialog({ open, currentUrl, onSave, onClose }: Pr
 
         {/* ── Bottom nav bar ── */}
         <div className="border-t bg-card">
-          <div className="grid grid-cols-4">
+          <div className="grid grid-cols-3">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}

@@ -23,13 +23,11 @@ router.get("/daily-challenge", requireAuth(), async (req, res) => {
   const [completion] = await db
     .select()
     .from(dailyChallengeCompletionsTable)
-    .where(
-      eq(dailyChallengeCompletionsTable.clerkUserId, userId)
-    );
+    .where(eq(dailyChallengeCompletionsTable.clerkUserId, userId));
 
   const completed = !!completion && completion.challengeDate === today;
 
-  res.json({ ...challenge, completed });
+  return res.json({ ...challenge, completed });
 });
 
 router.post("/daily-challenge", requireAuth(), async (req, res) => {
@@ -52,7 +50,7 @@ router.post("/daily-challenge", requireAuth(), async (req, res) => {
     .values({ clerkUserId: userId, challengeDate: today })
     .onConflictDoNothing();
 
-  res.json({ ...challenge, completed: true });
+  return res.json({ ...challenge, completed: true });
 });
 
 export default router;

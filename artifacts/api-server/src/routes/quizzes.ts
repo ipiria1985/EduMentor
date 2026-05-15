@@ -17,7 +17,7 @@ router.get("/quizzes", requireAuth(), async (req, res) => {
     .orderBy(desc(quizAttemptsTable.completedAt))
     .limit(50);
 
-  res.json(attempts);
+  return res.json(attempts);
 });
 
 router.post("/quizzes", requireAuth(), async (req, res) => {
@@ -40,7 +40,7 @@ router.post("/quizzes", requireAuth(), async (req, res) => {
     })
     .returning();
 
-  res.status(201).json(attempt);
+  return res.status(201).json(attempt);
 });
 
 router.get("/quizzes/stats", requireAuth(), async (req, res) => {
@@ -72,7 +72,7 @@ router.get("/quizzes/stats", requireAuth(), async (req, res) => {
     avgScore: Math.round((data.totalScore / data.attempts) * 10) / 10,
   }));
 
-  res.json({
+  return res.json({
     totalAttempts: attempts.length,
     avgScore: Math.round(avgScore * 10) / 10,
     bestScore: Math.round(bestScore * 10) / 10,

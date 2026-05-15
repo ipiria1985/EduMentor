@@ -16,7 +16,7 @@ router.get("/profiles/me", requireAuth(), async (req, res) => {
     .where(eq(profilesTable.clerkUserId, userId));
 
   if (!profile) return res.status(404).json({ error: "Profile not found" });
-  res.json(profile);
+  return res.json(profile);
 });
 
 router.put("/profiles/me", requireAuth(), async (req, res) => {
@@ -57,7 +57,7 @@ router.put("/profiles/me", requireAuth(), async (req, res) => {
     })
     .where(eq(profilesTable.clerkUserId, userId))
     .returning();
-  res.json(updated);
+  return res.json(updated);
 });
 
 export default router;

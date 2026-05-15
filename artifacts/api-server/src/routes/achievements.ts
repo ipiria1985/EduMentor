@@ -26,7 +26,7 @@ router.get("/achievements", requireAuth(), async (req, res) => {
     };
   });
 
-  res.json(result);
+  return res.json(result);
 });
 
 router.get("/achievements/earned", requireAuth(), async (req, res) => {
@@ -53,7 +53,7 @@ router.get("/achievements/earned", requireAuth(), async (req, res) => {
       };
     });
 
-  res.json(result);
+  return res.json(result);
 });
 
 export default router;

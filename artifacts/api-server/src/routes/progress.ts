@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { requireAuth, getAuth } from "@clerk/express";
 import { db, learningProgressTable } from "@workspace/db";
-import { eq, desc, gte, count, avg, sql } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { RecordProgressBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -17,7 +17,7 @@ router.get("/progress", requireAuth(), async (req, res) => {
     .orderBy(desc(learningProgressTable.completedAt))
     .limit(50);
 
-  res.json(records);
+  return res.json(records);
 });
 
 router.post("/progress", requireAuth(), async (req, res) => {
@@ -40,7 +40,7 @@ router.post("/progress", requireAuth(), async (req, res) => {
     })
     .returning();
 
-  res.status(201).json(record);
+  return res.status(201).json(record);
 });
 
 router.get("/progress/stats", requireAuth(), async (req, res) => {
@@ -64,7 +64,6 @@ router.get("/progress/stats", requireAuth(), async (req, res) => {
   }
   const topSubject = Object.entries(subjectCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 
-  // Last 7 days activity
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
   const weeklyActivity = [];
@@ -76,7 +75,7 @@ router.get("/progress/stats", requireAuth(), async (req, res) => {
     weeklyActivity.push({ date: dateStr, count: cnt });
   }
 
-  res.json({
+  return res.json({
     totalSessions: allRecords.length,
     totalMinutes,
     subjectsStudied: subjects.size,
@@ -123,7 +122,7 @@ router.get("/progress/streak", requireAuth(), async (req, res) => {
   }
   longestStreak = Math.max(longestStreak, tempStreak, currentStreak);
 
-  res.json({ currentStreak, longestStreak, lastActivityDate });
+  return res.json({ currentStreak, longestStreak, lastActivityDate });
 });
 
 router.get("/progress/recent", requireAuth(), async (req, res) => {
@@ -137,7 +136,7 @@ router.get("/progress/recent", requireAuth(), async (req, res) => {
     .orderBy(desc(learningProgressTable.completedAt))
     .limit(10);
 
-  res.json(records);
+  return res.json(records);
 });
 
 export default router;

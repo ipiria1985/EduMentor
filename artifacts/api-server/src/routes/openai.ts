@@ -25,7 +25,7 @@ router.get("/openai/conversations", requireAuth(), async (req, res) => {
     .orderBy(desc(conversations.createdAt))
     .limit(50);
 
-  res.json(convs.map((c) => ({
+  return res.json(convs.map((c) => ({
     id: c.id,
     title: c.title,
     subject: c.subject ?? null,
@@ -53,7 +53,7 @@ router.post("/openai/conversations", requireAuth(), async (req, res) => {
     })
     .returning();
 
-  res.status(201).json({
+  return res.status(201).json({
     id: conv.id,
     title: conv.title,
     subject: conv.subject ?? null,
@@ -67,7 +67,7 @@ router.get("/openai/conversations/:id", requireAuth(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-  const { id } = GetOpenaiConversationParams.parse({ id: parseInt(req.params.id) });
+  const { id } = GetOpenaiConversationParams.parse({ id: parseInt(String(req.params.id)) });
 
   const [conv] = await db
     .select()
@@ -84,7 +84,7 @@ router.get("/openai/conversations/:id", requireAuth(), async (req, res) => {
     .where(eq(messages.conversationId, id))
     .orderBy(messages.createdAt);
 
-  res.json({
+  return res.json({
     id: conv.id,
     title: conv.title,
     subject: conv.subject ?? null,
@@ -105,7 +105,7 @@ router.delete("/openai/conversations/:id", requireAuth(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-  const { id } = DeleteOpenaiConversationParams.parse({ id: parseInt(req.params.id) });
+  const { id } = DeleteOpenaiConversationParams.parse({ id: parseInt(String(req.params.id)) });
 
   const [conv] = await db
     .select()
@@ -119,14 +119,14 @@ router.delete("/openai/conversations/:id", requireAuth(), async (req, res) => {
   await db.delete(messages).where(eq(messages.conversationId, id));
   await db.delete(conversations).where(eq(conversations.id, id));
 
-  res.status(204).send();
+  return res.status(204).send();
 });
 
 router.get("/openai/conversations/:id/messages", requireAuth(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-  const { id } = ListOpenaiMessagesParams.parse({ id: parseInt(req.params.id) });
+  const { id } = ListOpenaiMessagesParams.parse({ id: parseInt(String(req.params.id)) });
 
   const [conv] = await db
     .select()
@@ -143,7 +143,7 @@ router.get("/openai/conversations/:id/messages", requireAuth(), async (req, res)
     .where(eq(messages.conversationId, id))
     .orderBy(messages.createdAt);
 
-  res.json(msgs.map((m) => ({
+  return res.json(msgs.map((m) => ({
     id: m.id,
     conversationId: m.conversationId,
     role: m.role,
@@ -156,7 +156,7 @@ router.post("/openai/conversations/:id/messages", requireAuth(), async (req, res
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-  const { id } = SendOpenaiMessageParams.parse({ id: parseInt(req.params.id) });
+  const { id } = SendOpenaiMessageParams.parse({ id: parseInt(String(req.params.id)) });
   const parsed = SendOpenaiMessageBody.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input" });
 
@@ -237,6 +237,7 @@ Ne odgovaraj na pitanja koja nisu vezana uz edukaciju.`;
 
   res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
   res.end();
+  return;
 });
 
 export default router;

@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "FQlzOSsDU0BgckFaTtNXM"
+uri = "file://qr-pametni-ucitelj.png"
+type = "image"
+title = "QR kod — Pametni Učitelj AI"

@@ -1,11 +1,12 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { useParams, useLocation } from "wouter";
 import { useGetOpenaiConversation, getGetOpenaiConversationQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
 import {
-  Send, ArrowLeft, Bot, User, Loader2, ImagePlus, X,
+  Send, ArrowLeft, Bot, User, Loader2,
+  ImagePlus, Camera, X,
   BookOpen, FileText, PenLine, BrainCircuit, ClipboardList, Lightbulb,
 } from "lucide-react";
 import { Link } from "wouter";
@@ -30,6 +31,15 @@ interface AttachedImage {
   name: string;
 }
 
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve(e.target?.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function ActiveChat() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
@@ -37,10 +47,13 @@ export default function ActiveChat() {
   const [streamingText, setStreamingText] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [attachedImages, setAttachedImages] = useState<AttachedImage[]>([]);
-  const [imageTypePickerIdx, setImageTypePickerIdx] = useState<number | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<{ dataUrl: string; name: string }[]>([]);
+  const [showTypePicker, setShowTypePicker] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const pendingFileRef = useRef<{ dataUrl: string; name: string } | null>(null);
+
+  // Unique IDs for the file inputs so <label htmlFor> works
+  const galleryInputId = useId();
+  const cameraInputId = useId();
 
   const conversationId = Number(id);
 
@@ -62,42 +75,27 @@ export default function ActiveChat() {
     return null;
   }
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
+  const processFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
-
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const dataUrl = ev.target?.result as string;
-        if (!dataUrl) return;
-        // Open type picker for the first file; subsequent files default to "Bilježnica"
-        if (attachedImages.length === 0 && imageTypePickerIdx === null) {
-          pendingFileRef.current = { dataUrl, name: file.name };
-          setImageTypePickerIdx(-1); // sentinel: "picker open for pending file"
-        } else {
-          setAttachedImages((prev) => [
-            ...prev,
-            { dataUrl, label: "Bilježnica", name: file.name },
-          ]);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Reset input so same file can be selected again
-    e.target.value = "";
+    const results: { dataUrl: string; name: string }[] = [];
+    for (const file of Array.from(files)) {
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        results.push({ dataUrl, name: file.name });
+      } catch (_) {}
+    }
+    if (results.length === 0) return;
+    setPendingFiles(results);
+    setShowTypePicker(true);
   };
 
   const confirmImageType = (label: string) => {
-    if (pendingFileRef.current) {
-      setAttachedImages((prev) => [
-        ...prev,
-        { ...pendingFileRef.current!, label },
-      ]);
-      pendingFileRef.current = null;
-    }
-    setImageTypePickerIdx(null);
+    setAttachedImages((prev) => [
+      ...prev,
+      ...pendingFiles.map((f) => ({ ...f, label })),
+    ]);
+    setPendingFiles([]);
+    setShowTypePicker(false);
   };
 
   const removeImage = (idx: number) => {
@@ -108,7 +106,7 @@ export default function ActiveChat() {
     const content = overrideContent ?? inputValue;
     if ((!content.trim() && attachedImages.length === 0) || isStreaming) return;
 
-    const messageContent = content.trim() || (attachedImages.length > 0 ? "Analiziraj ovu sliku i objasni mi gradivo." : "");
+    const messageContent = content.trim() || "Analiziraj ovu sliku i objasni mi gradivo.";
     const imagesToSend = [...attachedImages];
 
     setInputValue("");
@@ -138,19 +136,15 @@ export default function ActiveChat() {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop()!;
-
         for (const line of lines) {
           if (line.startsWith("data: ")) {
             try {
               const data = JSON.parse(line.slice(6));
               if (data.done) break;
-              if (data.content) {
-                setStreamingText((prev) => prev + data.content);
-              }
+              if (data.content) setStreamingText((prev) => prev + data.content);
             } catch (_) {}
           }
         }
@@ -176,19 +170,14 @@ export default function ActiveChat() {
     }
   };
 
-  const handleQuickAction = (prompt: string) => {
-    void handleSendMessage(prompt);
-  };
-
   if (isLoading) {
     return (
       <div className="h-[calc(100vh-120px)] flex flex-col max-w-4xl mx-auto">
         <Skeleton className="h-16 w-full mb-4 rounded-xl" />
         <Card className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 p-6 space-y-6">
-            <Skeleton className="h-20 w-3/4 self-start rounded-2xl" />
-            <Skeleton className="h-16 w-1/2 self-end rounded-2xl" />
-            <Skeleton className="h-24 w-2/3 self-start rounded-2xl" />
+            <Skeleton className="h-20 w-3/4 rounded-2xl" />
+            <Skeleton className="h-16 w-1/2 rounded-2xl" />
           </div>
         </Card>
       </div>
@@ -199,12 +188,12 @@ export default function ActiveChat() {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh]">
         <h2 className="text-2xl font-bold mb-4">Razgovor nije pronađen</h2>
-        <Link href="/chat">
-          <Button>Povratak na chatove</Button>
-        </Link>
+        <Link href="/chat"><Button>Povratak na chatove</Button></Link>
       </div>
     );
   }
+
+  const canSend = (inputValue.trim().length > 0 || attachedImages.length > 0) && !isStreaming;
 
   return (
     <div className="h-[calc(100vh-120px)] md:h-[calc(100vh-80px)] flex flex-col max-w-4xl mx-auto animate-in fade-in duration-300">
@@ -249,28 +238,23 @@ export default function ActiveChat() {
               key={msg.id || idx}
               className={`flex gap-3 max-w-[88%] ${msg.role === "user" ? "ml-auto flex-row-reverse" : "mr-auto"}`}
             >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
-                  msg.role === "user"
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-sm"
-                }`}
-              >
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
+                msg.role === "user"
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-sm"
+              }`}>
                 {msg.role === "user" ? <User size={16} /> : <Bot size={16} />}
               </div>
-              <div
-                className={`px-4 py-3 rounded-2xl prose prose-sm md:prose-base dark:prose-invert break-words min-w-0 ${
-                  msg.role === "user"
-                    ? "bg-primary text-primary-foreground rounded-tr-sm shadow-sm prose-invert"
-                    : "bg-card border shadow-sm rounded-tl-sm"
-                }`}
-              >
+              <div className={`px-4 py-3 rounded-2xl prose prose-sm md:prose-base dark:prose-invert break-words min-w-0 ${
+                msg.role === "user"
+                  ? "bg-primary text-primary-foreground rounded-tr-sm shadow-sm prose-invert"
+                  : "bg-card border shadow-sm rounded-tl-sm"
+              }`}>
                 <ReactMarkdown>{msg.content}</ReactMarkdown>
               </div>
             </div>
           ))}
 
-          {/* Streaming indicator */}
           {(isStreaming || streamingText) && (
             <div className="flex gap-3 max-w-[88%] mr-auto">
               <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-sm">
@@ -292,58 +276,65 @@ export default function ActiveChat() {
         </div>
 
         {/* Input area */}
-        <div className="p-3 md:p-4 bg-card border-t space-y-3">
-          {/* Quick action buttons */}
+        <div className="p-3 md:p-4 bg-card border-t space-y-2">
+
+          {/* Quick actions */}
           {!isStreaming && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5">
               {QUICK_ACTIONS.map((action) => (
                 <button
                   key={action.label}
                   type="button"
-                  onClick={() => handleQuickAction(action.prompt)}
+                  onClick={() => void handleSendMessage(action.prompt)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border/50 transition-colors"
                 >
-                  <action.icon size={12} />
+                  <action.icon size={11} />
                   {action.label}
                 </button>
               ))}
             </div>
           )}
 
-          {/* Image type picker modal */}
-          {imageTypePickerIdx === -1 && (
+          {/* Image type picker */}
+          {showTypePicker && (
             <div className="rounded-xl border bg-background p-3 shadow-sm space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">Što si fotografirao?</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                Odabrano {pendingFiles.length} {pendingFiles.length === 1 ? "slika" : "slika"} — što si fotografirao?
+              </p>
               <div className="flex flex-wrap gap-2">
                 {IMAGE_TYPES.map((t) => (
                   <button
                     key={t.label}
                     type="button"
                     onClick={() => confirmImageType(t.label)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-colors"
                   >
                     <t.icon size={14} />
                     {t.label}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => { setPendingFiles([]); setShowTypePicker(false); }}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-secondary hover:bg-secondary/80 text-secondary-foreground border border-border/50 transition-colors"
+                >
+                  <X size={14} />
+                  Odustani
+                </button>
               </div>
             </div>
           )}
 
-          {/* Attached images preview */}
+          {/* Attached image previews */}
           {attachedImages.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {attachedImages.map((img, idx) => (
                 <div
                   key={idx}
-                  className="relative group rounded-xl overflow-hidden border border-border bg-secondary/30 shadow-sm"
-                  style={{ width: 80, height: 80 }}
+                  className="relative group rounded-xl overflow-hidden border border-border bg-secondary/30 shadow-sm flex-shrink-0"
+                  style={{ width: 76, height: 76 }}
                 >
-                  <img
-                    src={img.dataUrl}
-                    alt={img.label}
-                    className="w-full h-full object-cover"
-                  />
+                  <img src={img.dataUrl} alt={img.label} className="w-full h-full object-cover" />
                   <div className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-0.5">
                     <span className="text-[9px] text-white leading-none truncate block">{img.label}</span>
                   </div>
@@ -351,6 +342,7 @@ export default function ActiveChat() {
                     type="button"
                     onClick={() => removeImage(idx)}
                     className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    aria-label="Ukloni sliku"
                   >
                     <X size={10} />
                   </button>
@@ -361,62 +353,91 @@ export default function ActiveChat() {
 
           {/* Text input row */}
           <form onSubmit={handleFormSubmit} className="flex gap-2 items-end">
-            {/* Hidden file input */}
+
+            {/* ── Gallery file input + label ─────────────────────── */}
             <input
-              ref={fileInputRef}
+              id={galleryInputId}
               type="file"
               accept="image/*"
               multiple
-              className="hidden"
-              onChange={handleFileSelect}
-            />
-
-            {/* Image upload button */}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="rounded-full flex-shrink-0 h-10 w-10 border border-border/50 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors"
-              onClick={() => fileInputRef.current?.click()}
               disabled={isStreaming}
-              title="Priloži sliku (bilježnica, udžbenik, radna bilježnica)"
+              className="sr-only"
+              onChange={(e) => { void processFiles(e.target.files); e.target.value = ""; }}
+            />
+            <label
+              htmlFor={isStreaming ? undefined : galleryInputId}
+              title="Priloži sliku iz galerije"
+              className={`
+                inline-flex items-center justify-center rounded-full flex-shrink-0 h-10 w-10
+                border border-border/50 transition-colors
+                ${isStreaming
+                  ? "opacity-40 cursor-not-allowed bg-transparent text-muted-foreground"
+                  : "cursor-pointer bg-transparent hover:bg-primary/10 hover:text-primary hover:border-primary/30 text-foreground"
+                }
+              `}
             >
               <ImagePlus size={18} />
-            </Button>
+            </label>
 
-            <div className="flex-1 relative">
-              <Textarea
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={
-                  attachedImages.length > 0
-                    ? "Što želiš da napravim s ovom slikom? (ili pošalji samo sliku)"
-                    : "Pitaj me bilo što o ovoj temi..."
+            {/* ── Camera capture input + label (mobile only) ─────── */}
+            <input
+              id={cameraInputId}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              disabled={isStreaming}
+              className="sr-only"
+              onChange={(e) => { void processFiles(e.target.files); e.target.value = ""; }}
+            />
+            <label
+              htmlFor={isStreaming ? undefined : cameraInputId}
+              title="Fotografiraj s kamerom"
+              className={`
+                inline-flex items-center justify-center rounded-full flex-shrink-0 h-10 w-10
+                border border-border/50 transition-colors
+                ${isStreaming
+                  ? "opacity-40 cursor-not-allowed bg-transparent text-muted-foreground"
+                  : "cursor-pointer bg-transparent hover:bg-primary/10 hover:text-primary hover:border-primary/30 text-foreground"
                 }
-                className="flex-1 rounded-2xl pl-4 pr-4 py-2.5 bg-secondary/50 focus-visible:ring-primary resize-none min-h-[44px] max-h-[160px] overflow-y-auto"
-                disabled={isStreaming}
-                rows={1}
-                data-testid="input-chat-message"
-              />
-            </div>
+              `}
+            >
+              <Camera size={18} />
+            </label>
 
+            {/* Text area */}
+            <Textarea
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={
+                attachedImages.length > 0
+                  ? "Što želiš da napravim? (ili pošalji samo sliku)"
+                  : "Pitaj me bilo što o ovoj temi…"
+              }
+              className="flex-1 rounded-2xl px-4 py-2.5 bg-secondary/50 focus-visible:ring-primary resize-none min-h-[44px] max-h-[160px] overflow-y-auto text-sm"
+              disabled={isStreaming}
+              rows={1}
+              data-testid="input-chat-message"
+            />
+
+            {/* Send */}
             <Button
               type="submit"
               size="icon"
               className="rounded-full h-10 w-10 shadow-sm flex-shrink-0"
-              disabled={(!inputValue.trim() && attachedImages.length === 0) || isStreaming}
+              disabled={!canSend}
               data-testid="button-send-message"
             >
-              {isStreaming ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send size={18} />}
+              {isStreaming
+                ? <Loader2 className="h-4 w-4 animate-spin" />
+                : <Send size={18} />
+              }
             </Button>
           </form>
 
-          <div className="text-center">
-            <span className="text-[10px] text-muted-foreground">
-              Pametni Učitelj može pogriješiti. Provjeri važne informacije.
-            </span>
-          </div>
+          <p className="text-center text-[10px] text-muted-foreground">
+            Pametni Učitelj može pogriješiti. Provjeri važne informacije.
+          </p>
         </div>
       </Card>
     </div>

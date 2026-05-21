@@ -99,6 +99,12 @@ export const SendOpenaiMessageParams = zod.object({
 
 export const SendOpenaiMessageBody = zod.object({
   content: zod.string(),
+  images: zod
+    .array(zod.string())
+    .optional()
+    .describe(
+      "Base64 data URLs of attached images (bilježnica, udžbenik, radna bilježnica)",
+    ),
 });
 
 /**

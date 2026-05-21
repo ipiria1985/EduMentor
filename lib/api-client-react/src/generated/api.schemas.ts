@@ -38,6 +38,8 @@ export interface OpenaiConversationInput {
 
 export interface OpenaiMessageInput {
   content: string;
+  /** Base64 data URLs of attached images (bilježnica, udžbenik, radna bilježnica) */
+  images?: string[];
 }
 
 export interface OpenaiConversationWithMessages {

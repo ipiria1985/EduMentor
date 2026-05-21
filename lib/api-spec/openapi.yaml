@@ -438,6 +438,11 @@ components:
       properties:
         content:
           type: string
+        images:
+          type: array
+          description: Base64 data URLs of attached images (bilježnica, udžbenik, radna bilježnica)
+          items:
+            type: string
       required:
         - content
     OpenaiConversationWithMessages:

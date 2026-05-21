@@ -8,4 +8,6 @@
 
 export interface OpenaiMessageInput {
   content: string;
+  /** Base64 data URLs of attached images (bilježnica, udžbenik, radna bilježnica) */
+  images?: string[];
 }

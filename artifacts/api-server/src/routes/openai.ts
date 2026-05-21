@@ -169,14 +169,22 @@ router.post("/openai/conversations/:id/messages", requireAuth(), async (req, res
     return res.status(404).json({ error: "Conversation not found" });
   }
 
-  // Save user message
+  const imageUrls: string[] = parsed.data.images ?? [];
+  const hasImages = imageUrls.length > 0;
+
+  // Build the stored content — text + image note for history
+  const storedContent = hasImages
+    ? `🖼️ [${imageUrls.length === 1 ? "Slika priložena" : `${imageUrls.length} slike priložene`}]\n${parsed.data.content}`
+    : parsed.data.content;
+
+  // Save user message to DB
   await db.insert(messages).values({
     conversationId: id,
     role: "user",
-    content: parsed.data.content,
+    content: storedContent,
   });
 
-  // Get conversation history
+  // Get prior conversation history (before current message)
   const history = await db
     .select()
     .from(messages)
@@ -197,14 +205,52 @@ Za osnovnoškolce (5.-8. razred) koristi jednostavan i jasan jezik s puno primje
 Za srednjoškolce (1.-4. razred) koristi detaljnija i naprednija objašnjenja.
 Budi prijateljski, strpljiv i motivirajući. Pohvali svaki napredak.
 Možeš postavljati pitanja, davati zadatke, generirati kvizove i sažetke.
-Ne odgovaraj na pitanja koja nisu vezana uz edukaciju.`;
+Ne odgovaraj na pitanja koja nisu vezana uz edukaciju.
 
-  const chatMessages = [
-    { role: "system" as const, content: systemPrompt },
-    ...history.map((m) => ({
+Kada učenik priloži sliku bilježnice, udžbenika ili radne bilježnice:
+- Pažljivo analiziraj i pročitaj SVE što je napisano, uključujući rukopis
+- Prepoznaj zadatke, pitanja, definicije, formule i dijagrame
+- Objasni gradivo s priložene slike detaljno i jasno
+- Generiraj kviz ili zadatke temeljene na sadržaju slike ako te učenik zamoli
+- Ako se radi o domaćoj zadaći ili zadatku, pomozi učeniku da ga razumije korak po korak
+- Ako je rukopis teško čitljiv, pokušaj ga pročitati i napiši što si vidio`;
+
+  // Build history messages (text-only from DB)
+  type TextMessage = { role: "user" | "assistant" | "system"; content: string };
+  type VisionMessage = {
+    role: "user";
+    content: Array<
+      | { type: "text"; text: string }
+      | { type: "image_url"; image_url: { url: string; detail: "high" } }
+    >;
+  };
+  type ChatMessage = TextMessage | VisionMessage;
+
+  const historyMessages: ChatMessage[] = history
+    .slice(0, -1) // exclude the just-saved user message
+    .map((m) => ({
       role: m.role as "user" | "assistant",
       content: m.content,
-    })),
+    }));
+
+  // Build current user message — multimodal if images present
+  const currentUserMessage: ChatMessage = hasImages
+    ? {
+        role: "user",
+        content: [
+          { type: "text", text: parsed.data.content || "Analiziraj ovu sliku i objasni mi gradivo." },
+          ...imageUrls.map((url) => ({
+            type: "image_url" as const,
+            image_url: { url, detail: "high" as const },
+          })),
+        ],
+      }
+    : { role: "user", content: parsed.data.content };
+
+  const chatMessages: ChatMessage[] = [
+    { role: "system", content: systemPrompt },
+    ...historyMessages,
+    currentUserMessage,
   ];
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -213,10 +259,13 @@ Ne odgovaraj na pitanja koja nisu vezana uz edukaciju.`;
 
   let fullResponse = "";
 
+  // Use gpt-4o for vision (images), gpt-5.4 for text-only
+  const model = hasImages ? "gpt-4o" : "gpt-5.4";
+
   const stream = await openai.chat.completions.create({
-    model: "gpt-5.4",
+    model,
     max_completion_tokens: 8192,
-    messages: chatMessages,
+    messages: chatMessages as Parameters<typeof openai.chat.completions.create>[0]["messages"],
     stream: true,
   });
 

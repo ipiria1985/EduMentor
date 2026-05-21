@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
+import { AppQRCode } from "@/components/app-qr-code";
 
 export default function Dashboard() {
   const { data: stats, isLoading: statsLoading } = useGetProgressStats();
@@ -286,6 +287,14 @@ export default function Dashboard() {
 
         {/* Sidebar / Recent Activity */}
         <div className="space-y-6">
+          {/* QR Code Card */}
+          <Card className="backdrop-blur-sm bg-gradient-to-br from-primary/5 to-purple-600/5 border border-primary/20 shadow-sm">
+            <CardContent className="p-5 flex flex-col items-center gap-1">
+              <p className="text-sm font-semibold text-foreground mb-1">📱 Podijeli aplikaciju</p>
+              <AppQRCode size={130} showLabel={true} compact={false} />
+            </CardContent>
+          </Card>
+
           <Card className="backdrop-blur-sm bg-card/80 border border-border/50 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

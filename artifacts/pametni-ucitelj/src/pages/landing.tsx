@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { BrainCircuit, BookOpen, Trophy, Sparkles, ArrowRight, MessageCircle, Zap, Star, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AppQRCode } from "@/components/app-qr-code";
 
 export default function LandingPage() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -232,19 +233,29 @@ export default function LandingPage() {
               <div className="absolute -top-10 -right-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
               <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
             </div>
-            <div className="relative text-center py-14 px-8">
-              <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight">Spreman/na za učenje?</h2>
-              <p className="text-white/80 text-lg mb-8 max-w-md mx-auto">
-                Pridruži se tisućama učenika koji već koriste Pametni Učitelj. Besplatno, uvijek.
-              </p>
-              <Link href="/sign-up">
-                <Button
-                  size="lg"
-                  className="rounded-full px-8 h-13 bg-white text-primary hover:bg-white/90 hover:scale-105 font-bold shadow-xl shadow-black/20 transition-all duration-300 text-base"
-                >
-                  Počni odmah — besplatno <ArrowRight className="ml-2" size={18} />
-                </Button>
-              </Link>
+            <div className="relative py-14 px-8 flex flex-col md:flex-row items-center justify-between gap-10">
+              <div className="text-center md:text-left flex-1">
+                <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight">Spreman/na za učenje?</h2>
+                <p className="text-white/80 text-lg mb-8 max-w-md">
+                  Pridruži se tisućama učenika koji već koriste Pametni Učitelj. Besplatno, uvijek.
+                </p>
+                <Link href="/sign-up">
+                  <Button
+                    size="lg"
+                    className="rounded-full px-8 h-13 bg-white text-primary hover:bg-white/90 hover:scale-105 font-bold shadow-xl shadow-black/20 transition-all duration-300 text-base"
+                  >
+                    Počni odmah — besplatno <ArrowRight className="ml-2" size={18} />
+                  </Button>
+                </Link>
+              </div>
+
+              {/* QR code */}
+              <div className="flex-shrink-0 flex flex-col items-center gap-2">
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+                  <AppQRCode size={120} showLabel={false} compact />
+                </div>
+                <p className="text-white/80 text-xs font-medium tracking-wide uppercase">Skeniraj za pristup</p>
+              </div>
             </div>
           </div>
         </section>

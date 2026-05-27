@@ -9,6 +9,8 @@ export const profilesTable = pgTable("profiles", {
   grade: text("grade").notNull(),
   schoolType: text("school_type").notNull().default("osnovna"),
   avatarUrl: text("avatar_url"),
+  language: text("language"),
+  country: text("country"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

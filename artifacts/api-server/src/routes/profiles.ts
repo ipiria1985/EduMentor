@@ -41,6 +41,8 @@ router.put("/profiles/me", requireAuth(), async (req, res) => {
         grade: data.grade,
         schoolType: data.schoolType,
         avatarUrl: data.avatarUrl ?? null,
+        language: data.language ?? null,
+        country: data.country ?? null,
       })
       .returning();
     return res.json(created);
@@ -53,6 +55,8 @@ router.put("/profiles/me", requireAuth(), async (req, res) => {
       grade: data.grade,
       schoolType: data.schoolType,
       avatarUrl: data.avatarUrl ?? null,
+      language: data.language ?? null,
+      country: data.country ?? null,
       updatedAt: new Date(),
     })
     .where(eq(profilesTable.clerkUserId, userId))

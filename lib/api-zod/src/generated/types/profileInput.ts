@@ -12,4 +12,8 @@ export interface ProfileInput {
   grade: string;
   schoolType: ProfileInputSchoolType;
   avatarUrl?: string;
+  /** User's preferred language */
+  language?: string;
+  /** User's country */
+  country?: string;
 }

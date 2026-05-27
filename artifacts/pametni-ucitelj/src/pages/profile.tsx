@@ -8,8 +8,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { GRADES_OSNOVNA, GRADES_SREDNJA } from "@/lib/constants";
-import { Loader2, User, Award, ShieldCheck, Mail, Calendar } from "lucide-react";
+import { GRADES_OSNOVNA, GRADES_SREDNJA, LANGUAGES, COUNTRIES } from "@/lib/constants";
+import { Loader2, User, Award, ShieldCheck, Mail, Calendar, Globe, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { useUser } from "@clerk/react";
 import { format } from "date-fns";
@@ -19,6 +19,8 @@ const profileSchema = z.object({
   displayName: z.string().min(2, "Ime mora imati barem 2 znaka"),
   schoolType: z.enum(["osnovna", "srednja"], { required_error: "Odaberi tip škole" }),
   grade: z.string().min(1, "Odaberi razred"),
+  language: z.string().optional(),
+  country: z.string().optional(),
 });
 
 export default function Profile() {
@@ -37,6 +39,8 @@ export default function Profile() {
       displayName: profile?.displayName || "",
       schoolType: (profile?.schoolType as "osnovna" | "srednja") || "osnovna",
       grade: profile?.grade || "",
+      language: profile?.language ?? "",
+      country: profile?.country ?? "",
     },
   });
 
@@ -45,7 +49,15 @@ export default function Profile() {
 
   const onSubmit = (values: z.infer<typeof profileSchema>) => {
     updateProfile.mutate(
-      { data: values },
+      {
+        data: {
+          displayName: values.displayName,
+          schoolType: values.schoolType,
+          grade: values.grade,
+          language: values.language || undefined,
+          country: values.country || undefined,
+        }
+      },
       {
         onSuccess: () => {
           toast.success("Profil je uspješno ažuriran!");
@@ -106,6 +118,19 @@ export default function Profile() {
                 </span>
               </div>
 
+              {profile?.country && (
+                <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                  <MapPin size={13} />
+                  <span className="text-xs">{profile.country}</span>
+                </div>
+              )}
+              {profile?.language && (
+                <div className="flex items-center gap-2 text-muted-foreground mt-1">
+                  <Globe size={13} />
+                  <span className="text-xs">{profile.language}</span>
+                </div>
+              )}
+
               <div className="mt-4 p-3.5 rounded-xl bg-secondary/50 border border-border flex items-center justify-between">
                 <div>
                   <p className="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider">Trenutni razred</p>
@@ -138,6 +163,18 @@ export default function Profile() {
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Razred</p>
                     <p className="text-sm font-semibold mt-0.5">{profile?.grade}</p>
                   </div>
+                  {profile?.language && (
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Jezik</p>
+                      <p className="text-sm font-semibold mt-0.5">{profile.language}</p>
+                    </div>
+                  )}
+                  {profile?.country && (
+                    <div>
+                      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Država</p>
+                      <p className="text-sm font-semibold mt-0.5">{profile.country}</p>
+                    </div>
+                  )}
                   <Button className="w-full mt-4" variant="outline" onClick={() => setIsEditing(true)} data-testid="button-edit-profile">
                     Uredi podatke
                   </Button>
@@ -197,6 +234,54 @@ export default function Profile() {
                             <SelectContent>
                               {availableGrades.map((grade) => (
                                 <SelectItem key={grade} value={grade}>{grade}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="language"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-1.5">
+                            <Globe size={13} /> Jezik
+                          </FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value || ""}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Odaberi jezik" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {LANGUAGES.map((lang) => (
+                                <SelectItem key={lang} value={lang}>{lang}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="country"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-1.5">
+                            <MapPin size={13} /> Država
+                          </FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value || ""}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Odaberi državu" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {COUNTRIES.map((c) => (
+                                <SelectItem key={c} value={c}>{c}</SelectItem>
                               ))}
                             </SelectContent>
                           </Select>

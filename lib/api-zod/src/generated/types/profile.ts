@@ -15,6 +15,16 @@ export interface Profile {
   schoolType: ProfileSchoolType;
   /** @nullable */
   avatarUrl?: string | null;
+  /**
+   * User's preferred language
+   * @nullable
+   */
+  language?: string | null;
+  /**
+   * User's country
+   * @nullable
+   */
+  country?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

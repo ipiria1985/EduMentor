@@ -117,6 +117,8 @@ export const GetMyProfileResponse = zod.object({
   grade: zod.string(),
   schoolType: zod.enum(["osnovna", "srednja"]),
   avatarUrl: zod.string().nullish(),
+  language: zod.string().nullish().describe("User's preferred language"),
+  country: zod.string().nullish().describe("User's country"),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });
@@ -129,6 +131,8 @@ export const UpdateMyProfileBody = zod.object({
   grade: zod.string(),
   schoolType: zod.enum(["osnovna", "srednja"]),
   avatarUrl: zod.string().optional(),
+  language: zod.string().optional().describe("User's preferred language"),
+  country: zod.string().optional().describe("User's country"),
 });
 
 export const UpdateMyProfileResponse = zod.object({
@@ -138,6 +142,8 @@ export const UpdateMyProfileResponse = zod.object({
   grade: zod.string(),
   schoolType: zod.enum(["osnovna", "srednja"]),
   avatarUrl: zod.string().nullish(),
+  language: zod.string().nullish().describe("User's preferred language"),
+  country: zod.string().nullish().describe("User's country"),
   createdAt: zod.coerce.date(),
   updatedAt: zod.coerce.date(),
 });

@@ -75,6 +75,16 @@ export interface Profile {
   schoolType: ProfileSchoolType;
   /** @nullable */
   avatarUrl?: string | null;
+  /**
+   * User's preferred language
+   * @nullable
+   */
+  language?: string | null;
+  /**
+   * User's country
+   * @nullable
+   */
+  country?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -92,6 +102,10 @@ export interface ProfileInput {
   grade: string;
   schoolType: ProfileInputSchoolType;
   avatarUrl?: string;
+  /** User's preferred language */
+  language?: string;
+  /** User's country */
+  country?: string;
 }
 
 export type LearningProgressActivityType =

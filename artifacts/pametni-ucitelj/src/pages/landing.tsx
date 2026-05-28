@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { BrainCircuit, BookOpen, Trophy, Sparkles, ArrowRight, MessageCircle, Zap, Star, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppQRCode } from "@/components/app-qr-code";
+import AppDemoVideo from "@/components/video/AppDemoVideo";
 
 export default function LandingPage() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -84,61 +85,10 @@ export default function LandingPage() {
               </div>
             </div>
 
-            {/* Right: Animated Chat Demo */}
-            <div className="flex justify-center md:justify-end">
-              <div className="relative w-full max-w-md">
-                {/* Glow behind card */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-purple-600/20 rounded-3xl blur-2xl scale-95 -z-10" />
-                {/* Glass card */}
-                <div className="backdrop-blur-xl bg-card/70 dark:bg-white/5 border border-border/60 dark:border-white/10 rounded-3xl shadow-2xl p-5 space-y-3">
-                  <div className="flex items-center gap-2 border-b border-border/40 pb-3 mb-1">
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center">
-                      <BrainCircuit size={14} className="text-white" />
-                    </div>
-                    <span className="font-semibold text-sm">AI Učitelj</span>
-                    <span className="ml-auto text-xs text-green-500 font-medium flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 bg-green-500 rounded-full inline-block animate-pulse" />
-                      Dostupan
-                    </span>
-                  </div>
-
-                  {/* Animated messages */}
-                  <div className="flex justify-end animate-fade-in-up delay-500">
-                    <div className="bg-primary text-primary-foreground rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm max-w-[85%] shadow-sm">
-                      Objasni mi kvadratne jednadžbe 🤔
-                    </div>
-                  </div>
-
-                  <div className="flex items-end gap-2 animate-fade-in-up delay-1500">
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center flex-shrink-0">
-                      <BrainCircuit size={12} className="text-white" />
-                    </div>
-                    <div className="bg-secondary dark:bg-white/8 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm max-w-[90%]">
-                      <span className="font-semibold text-primary">Odlično pitanje!</span> Kvadratna jednadžba ima oblik{" "}
-                      <code className="bg-primary/10 text-primary px-1 rounded font-mono text-xs">ax² + bx + c = 0</code>.
-                      Rješavamo je formulom diskriminante...
-                    </div>
-                  </div>
-
-                  <div className="flex items-end gap-2 animate-fade-in-up delay-2500">
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center flex-shrink-0">
-                      <BrainCircuit size={12} className="text-white" />
-                    </div>
-                    <div className="bg-secondary dark:bg-white/8 rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm">
-                      <code className="font-mono text-primary font-bold">D = b² - 4ac</code>
-                      <span className="text-muted-foreground"> — to ti je diskriminanta! 🎯</span>
-                    </div>
-                  </div>
-
-                  {/* Floating subject pills */}
-                  <div className="flex gap-2 flex-wrap pt-1 animate-fade-in-up delay-3500">
-                    {["📐 Matematika", "🔬 Fizika", "📖 Hrvatski", "🌍 Engleski"].map((s) => (
-                      <span key={s} className="text-xs px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium border border-primary/20">
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+            {/* Right: Animated Chat Demo Video */}
+            <div className="flex justify-center md:justify-end w-full">
+              <div className="relative w-full max-w-2xl rounded-2xl shadow-2xl ring-1 ring-white/10 overflow-hidden">
+                <AppDemoVideo />
               </div>
             </div>
           </div>

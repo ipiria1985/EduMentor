@@ -68,35 +68,29 @@ export function getAppliedLangCode(): string {
   return localStorage.getItem(STORAGE_KEY) ?? "hr";
 }
 
-/** Polls until window.doGTranslate is available, then calls fn */
-function waitForDoGTranslate(fn: () => void, maxMs = 10000): void {
-  const start = Date.now();
-  const poll = () => {
-    if (typeof (window as any).doGTranslate === "function") {
-      fn();
-    } else if (Date.now() - start < maxMs) {
-      setTimeout(poll, 200);
-    }
-  };
-  setTimeout(poll, 0);
+let _pendingLangCode: string | null = null;
+let _widgetReady = false;
+
+/** Called once by the translation hook after widget initializes */
+export function onGoogleTranslateReady(): void {
+  _widgetReady = true;
+  if (_pendingLangCode !== null) {
+    _callDoGTranslate(_pendingLangCode);
+    _pendingLangCode = null;
+  }
 }
 
-/** Sets the googtrans cookie so the language persists across page loads */
-function setGoogtransCookie(langCode: string): void {
-  const clearStr = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/`;
-  if (langCode === "hr") {
-    document.cookie = clearStr;
-    document.cookie = `${clearStr}; domain=${window.location.hostname}`;
-  } else {
-    const val = `/hr/${langCode}`;
-    document.cookie = `googtrans=${val}; path=/`;
-    document.cookie = `googtrans=${val}; path=/; domain=${window.location.hostname}`;
+function _callDoGTranslate(langCode: string): void {
+  const fn = (window as any).doGTranslate;
+  if (typeof fn === "function") {
+    fn(`hr|${langCode}`);
   }
 }
 
 /**
  * Applies Google Translate for the given Croatian language display name.
- * Uses doGTranslate() directly — NO page reload.
+ * Uses doGTranslate() only — NO cookies, NO page reload.
+ * Cookies caused Google Translate to auto-reload the page (white screen).
  */
 export function applyPageLanguage(languageName: string | null | undefined): void {
   const langCode = languageName
@@ -104,23 +98,23 @@ export function applyPageLanguage(languageName: string | null | undefined): void
     : "hr";
 
   const lastApplied = localStorage.getItem(STORAGE_KEY) ?? "hr";
-  if (lastApplied === langCode) return; // already applied, nothing to do
+  if (lastApplied === langCode) return;
 
   localStorage.setItem(STORAGE_KEY, langCode);
-  setGoogtransCookie(langCode);
 
-  // Trigger translation directly — no reload needed
-  waitForDoGTranslate(() => {
-    (window as any).doGTranslate(`hr|${langCode}`);
-  });
+  if (_widgetReady) {
+    _callDoGTranslate(langCode);
+  } else {
+    // Widget not ready yet — store and apply once it initializes
+    _pendingLangCode = langCode;
+  }
 }
 
-/** Resets to Croatian without page reload */
+/** Resets to Croatian */
 export function resetToDefaultLanguage(): void {
   localStorage.setItem(STORAGE_KEY, "hr");
-  setGoogtransCookie("hr");
-
-  waitForDoGTranslate(() => {
-    (window as any).doGTranslate("hr|hr");
-  });
+  _pendingLangCode = null;
+  if (_widgetReady) {
+    _callDoGTranslate("hr");
+  }
 }

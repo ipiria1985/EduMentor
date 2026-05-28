@@ -80,67 +80,96 @@ export function getCurrentLanguageOption(): LanguageOption {
   return LANGUAGE_OPTIONS.find((l) => l.code === code) ?? LANGUAGE_OPTIONS[0];
 }
 
+// ── Widget state ────────────────────────────────────────────────────────────
+
+let _widgetReady = false;
+let _pendingLangCode: string | null = null;
+
+/** Called once polling confirms the widget is available */
+export function onGoogleTranslateReady(): void {
+  _widgetReady = true;
+  if (_pendingLangCode !== null) {
+    _applyViaWidget(_pendingLangCode);
+    _pendingLangCode = null;
+  }
+}
+
+// ── Translation strategies ───────────────────────────────────────────────────
+
 /**
- * Trigger Google Translate by directly manipulating the hidden select element.
- * More reliable than calling doGTranslate() which may not be defined.
- * Falls back to doGTranslate() if select is not found.
+ * Strategy 1: manipulate the hidden .goog-te-combo select element.
+ * This is the most reliable in-page approach when the widget has initialised.
  */
-function _triggerTranslation(targetCode: string): boolean {
-  // Approach 1: manipulate the hidden .goog-te-combo select element directly
+function _applyViaWidget(code: string): boolean {
   const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
   if (combo) {
-    combo.value = targetCode;
+    combo.value = code;
     combo.dispatchEvent(new Event("change"));
     return true;
   }
 
-  // Approach 2: fall back to doGTranslate global function
   const fn = (window as any).doGTranslate;
   if (typeof fn === "function") {
-    fn(`hr|${targetCode}`);
+    fn(`hr|${code}`);
     return true;
   }
 
   return false;
 }
 
-let _pendingLangCode: string | null = null;
-let _widgetReady = false;
-
-/** Called once after Google Translate widget is confirmed ready */
-export function onGoogleTranslateReady(): void {
-  _widgetReady = true;
-  if (_pendingLangCode !== null) {
-    _triggerTranslation(_pendingLangCode);
-    _pendingLangCode = null;
-  }
+/**
+ * Strategy 2: open the current page through Google Translate's web proxy.
+ * Works everywhere — sandboxed iframes, deployed apps, any browser.
+ * Opens in a new tab so the user keeps their current session.
+ */
+function _applyViaProxy(code: string): void {
+  const url = window.location.href;
+  window.open(
+    `https://translate.google.com/translate?sl=hr&tl=${code}&u=${encodeURIComponent(url)}`,
+    "_blank",
+    "noopener"
+  );
 }
 
-function _scheduleTranslation(code: string): void {
-  if (_widgetReady) {
-    _triggerTranslation(code);
-  } else {
-    _pendingLangCode = code;
-  }
-}
+// ── Public API ───────────────────────────────────────────────────────────────
 
 /**
- * Apply translation by Google Translate language code.
- * Skips if the code matches what's already applied.
- * No cookies, no page reload.
+ * Apply translation for the given language code.
+ * Tries the Google Translate widget first; falls back to proxy if widget is
+ * unavailable (e.g. sandboxed iframe preview, CSP restrictions).
  */
 export function applyByLangCode(code: string): void {
-  const lastApplied = localStorage.getItem(STORAGE_KEY) ?? "hr";
-  if (lastApplied === code) return;
   localStorage.setItem(STORAGE_KEY, code);
-  _scheduleTranslation(code);
+
+  if (code === "hr") {
+    // Reset: if widget is available, switch back. Otherwise nothing to undo.
+    if (_widgetReady) _applyViaWidget("hr");
+    return;
+  }
+
+  if (_widgetReady) {
+    const ok = _applyViaWidget(code);
+    if (!ok) {
+      // Widget said it's ready but select not found — fallback to proxy
+      _applyViaProxy(code);
+    }
+    return;
+  }
+
+  // Widget not ready yet — try immediately
+  const ok = _applyViaWidget(code);
+  if (ok) {
+    _widgetReady = true;
+    return;
+  }
+
+  // Widget truly not available (sandboxed iframe etc.) — use proxy
+  _applyViaProxy(code);
 }
 
-/** Resets to Croatian */
+/** Reset to Croatian without opening a new tab */
 export function resetToDefaultLanguage(): void {
   localStorage.setItem(STORAGE_KEY, "hr");
   _pendingLangCode = null;
-  if (_widgetReady) {
-    _triggerTranslation("hr");
-  }
+  if (_widgetReady) _applyViaWidget("hr");
 }

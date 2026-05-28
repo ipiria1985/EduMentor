@@ -347,4 +347,34 @@
   [role="tab"]:not(:disabled):active {
     transform: scale(0.96) !important;
   }
+
+  /* ── Učo avatar animations ── */
+  @keyframes uchoFloat {
+    0%, 100% { transform: translateY(0px) rotate(-1deg); }
+    50%       { transform: translateY(-10px) rotate(1deg); }
+  }
+  @keyframes uchoBlink {
+    0%, 88%, 100% { transform: scaleY(1); }
+    92%            { transform: scaleY(0.08); }
+  }
+  @keyframes uchoAntenna {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.4; transform: scale(1.5); }
+  }
+  @keyframes slideUpIn {
+    from { opacity: 0; transform: translateY(32px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .ucho-float {
+    animation: uchoFloat 3.2s ease-in-out infinite;
+  }
+  .ucho-pupil {
+    animation: uchoBlink 4s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .ucho-antenna {
+    animation: uchoAntenna 1.8s ease-in-out infinite;
+    transform-origin: center;
+  }
 }

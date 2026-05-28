@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk, useAuth } from '@clerk/react';
+import { GuestProvider, useGuest } from "@/lib/guest-context";
 import { publishableKeyFromHost } from '@clerk/react/internal';
 import { shadcn } from '@clerk/themes';
 import { Switch, Route, useLocation, Router as WouterRouter, Redirect } from 'wouter';
@@ -138,6 +139,7 @@ function SignUpPage() {
 function ClerkQueryClientCacheInvalidator() {
   const { addListener } = useClerk();
   const queryClient = useQueryClient();
+  const { exitGuestMode } = useGuest();
   const prevUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
@@ -149,25 +151,23 @@ function ClerkQueryClientCacheInvalidator() {
       ) {
         queryClient.clear();
       }
+      // When a user signs in, exit guest mode automatically
+      if (userId) exitGuestMode();
       prevUserIdRef.current = userId;
     });
     return unsubscribe;
-  }, [addListener, queryClient]);
+  }, [addListener, queryClient, exitGuestMode]);
 
   return null;
 }
 
 function HomeRedirect() {
-  return (
-    <>
-      <Show when="signed-in">
-        <Redirect to="/dashboard" />
-      </Show>
-      <Show when="signed-out">
-        <LandingPage />
-      </Show>
-    </>
-  );
+  const { isSignedIn, isLoaded } = useAuth();
+  const { isGuest } = useGuest();
+
+  if (!isLoaded) return null;
+  if (isSignedIn || isGuest) return <Redirect to="/dashboard" />;
+  return <LandingPage />;
 }
 
 function TranslationWatcher() {
@@ -175,21 +175,25 @@ function TranslationWatcher() {
   return null;
 }
 
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
-  return (
-    <>
-      <Show when="signed-in">
+function AppRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isSignedIn, isLoaded } = useAuth();
+  const { isGuest } = useGuest();
+
+  if (!isLoaded) return null;
+
+  if (isSignedIn || isGuest) {
+    return (
+      <>
         <TranslationWatcher />
         <MainLayout>
           <Component />
-          <ProfileSetupModal />
+          {isSignedIn && <ProfileSetupModal />}
         </MainLayout>
-      </Show>
-      <Show when="signed-out">
-        <Redirect to="/" />
-      </Show>
-    </>
-  );
+      </>
+    );
+  }
+
+  return <Redirect to="/" />;
 }
 
 function ClerkProviderWithRoutes() {
@@ -212,12 +216,12 @@ function ClerkProviderWithRoutes() {
           <Route path="/" component={HomeRedirect} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
-          <Route path="/dashboard"><ProtectedRoute component={Dashboard} /></Route>
-          <Route path="/chat"><ProtectedRoute component={ChatList} /></Route>
-          <Route path="/chat/:id"><ProtectedRoute component={ActiveChat} /></Route>
-          <Route path="/kvizovi"><ProtectedRoute component={Quizzes} /></Route>
-          <Route path="/napredak"><ProtectedRoute component={Progress} /></Route>
-          <Route path="/profil"><ProtectedRoute component={Profile} /></Route>
+          <Route path="/dashboard"><AppRoute component={Dashboard} /></Route>
+          <Route path="/chat"><AppRoute component={ChatList} /></Route>
+          <Route path="/chat/:id"><AppRoute component={ActiveChat} /></Route>
+          <Route path="/kvizovi"><AppRoute component={Quizzes} /></Route>
+          <Route path="/napredak"><AppRoute component={Progress} /></Route>
+          <Route path="/profil"><AppRoute component={Profile} /></Route>
           <Route component={NotFound} />
         </Switch>
       </QueryClientProvider>
@@ -230,7 +234,9 @@ function App() {
     <ThemeProvider defaultTheme="light" storageKey="pametni-ucitelj-theme">
       <TooltipProvider>
         <WouterRouter base={basePath}>
-          <ClerkProviderWithRoutes />
+          <GuestProvider>
+            <ClerkProviderWithRoutes />
+          </GuestProvider>
         </WouterRouter>
         <Toaster />
       </TooltipProvider>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useListOpenaiConversations, useCreateOpenaiConversation, useGetMyProfile } from "@workspace/api-client-react";
+import { useGuest } from "@/lib/guest-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { format } from "date-fns";
 import { hr } from "date-fns/locale";
 
 export default function ChatList() {
+  const { isGuest } = useGuest();
   const [, setLocation] = useLocation();
   const { data: profile } = useGetMyProfile();
   const { data: conversations, isLoading } = useListOpenaiConversations();
@@ -35,6 +37,11 @@ export default function ChatList() {
 
   const handleStartChat = () => {
     if (!subject || !lesson || !grade) return;
+
+    if (isGuest) {
+      setLocation("/sign-up");
+      return;
+    }
 
     const title = `${subject}: ${lesson}`;
     createConversation.mutate(

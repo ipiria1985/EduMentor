@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useGetProgressStats, useGetStreak, useGetRecentActivity, useGetDailyChallenge, useCompleteDailyChallenge } from "@workspace/api-client-react";
-import { BookOpen, Flame, Target, Trophy, ArrowRight, BrainCircuit, Loader2, MessageCircle } from "lucide-react";
+import { BookOpen, Flame, Target, Trophy, ArrowRight, BrainCircuit, Loader2, MessageCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -8,8 +8,11 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Textarea } from "@/components/ui/textarea";
 import { AppQRCode } from "@/components/app-qr-code";
+import { GuestBanner } from "@/components/guest-banner";
+import { useGuest } from "@/lib/guest-context";
 
 export default function Dashboard() {
+  const { isGuest } = useGuest();
   const { data: stats, isLoading: statsLoading } = useGetProgressStats();
   const { data: streak, isLoading: streakLoading } = useGetStreak();
   const { data: recent, isLoading: recentLoading } = useGetRecentActivity();
@@ -34,30 +37,44 @@ export default function Dashboard() {
     });
   };
 
-  const subjects = [
-    { subject: "Matematika", emoji: "📐", color: "from-blue-500/10 to-blue-600/5 border-blue-200 dark:border-blue-800" },
-    { subject: "Hrvatski", emoji: "📖", color: "from-red-500/10 to-red-600/5 border-red-200 dark:border-red-800" },
-    { subject: "Engleski", emoji: "🌍", color: "from-green-500/10 to-green-600/5 border-green-200 dark:border-green-800" },
-    { subject: "Fizika", emoji: "⚡", color: "from-yellow-500/10 to-yellow-600/5 border-yellow-200 dark:border-yellow-800" },
-    { subject: "Kemija", emoji: "🔬", color: "from-purple-500/10 to-purple-600/5 border-purple-200 dark:border-purple-800" },
-    { subject: "Biologija", emoji: "🌱", color: "from-emerald-500/10 to-emerald-600/5 border-emerald-200 dark:border-emerald-800" },
+  const allSubjects = [
+    { subject: "Matematika", emoji: "📐", color: "from-blue-500/10 to-blue-600/5 border-blue-200 dark:border-blue-800", guestAllowed: true },
+    { subject: "Hrvatski", emoji: "📖", color: "from-red-500/10 to-red-600/5 border-red-200 dark:border-red-800", guestAllowed: true },
+    { subject: "Engleski", emoji: "🌍", color: "from-green-500/10 to-green-600/5 border-green-200 dark:border-green-800", guestAllowed: true },
+    { subject: "Fizika", emoji: "⚡", color: "from-yellow-500/10 to-yellow-600/5 border-yellow-200 dark:border-yellow-800", guestAllowed: false },
+    { subject: "Kemija", emoji: "🔬", color: "from-purple-500/10 to-purple-600/5 border-purple-200 dark:border-purple-800", guestAllowed: false },
+    { subject: "Biologija", emoji: "🌱", color: "from-emerald-500/10 to-emerald-600/5 border-emerald-200 dark:border-emerald-800", guestAllowed: false },
   ];
 
-  const QuickSubjectCard = ({ subject, emoji, color }: { subject: string, emoji: string, color: string }) => (
-    <Link href="/chat">
-      <Card className={`cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg backdrop-blur-md bg-white/40 dark:bg-black/20 border ${color}`}>
-        <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
-          <div className="text-3xl mb-2">{emoji}</div>
-          <CardTitle className="text-sm font-bold mb-2">{subject}</CardTitle>
-          <div className="text-xs text-primary font-medium flex items-center gap-1">
-            Učiti <ArrowRight size={12} />
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
+  const QuickSubjectCard = ({ subject, emoji, color, locked }: { subject: string, emoji: string, color: string, locked?: boolean }) => (
+    locked ? (
+      <Link href="/sign-up">
+        <Card className={`relative cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg backdrop-blur-md bg-white/40 dark:bg-black/20 border ${color} opacity-60`}>
+          <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
+            <div className="text-3xl mb-2 grayscale">{emoji}</div>
+            <CardTitle className="text-sm font-bold mb-2">{subject}</CardTitle>
+            <div className="text-xs text-muted-foreground font-medium flex items-center gap-1">
+              <Lock size={10} /> Otključaj
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
+    ) : (
+      <Link href="/chat">
+        <Card className={`cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg backdrop-blur-md bg-white/40 dark:bg-black/20 border ${color}`}>
+          <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
+            <div className="text-3xl mb-2">{emoji}</div>
+            <CardTitle className="text-sm font-bold mb-2">{subject}</CardTitle>
+            <div className="text-xs text-primary font-medium flex items-center gap-1">
+              Učiti <ArrowRight size={12} />
+            </div>
+          </CardContent>
+        </Card>
+      </Link>
+    )
   );
 
-  if (statsLoading || streakLoading || dailyLoading) {
+  if (!isGuest && (statsLoading || streakLoading || dailyLoading)) {
     return (
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">Nadzorna ploča</h1>
@@ -99,6 +116,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      {isGuest && <GuestBanner />}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight">Tvoja nadzorna ploča</h1>
@@ -278,8 +296,8 @@ export default function Dashboard() {
           <div>
             <h3 className="text-lg font-semibold mb-4">Brzi početak učenja</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-              {subjects.map((sub, idx) => (
-                <QuickSubjectCard key={idx} {...sub} />
+              {allSubjects.map((sub, idx) => (
+                <QuickSubjectCard key={idx} {...sub} locked={isGuest && !sub.guestAllowed} />
               ))}
             </div>
           </div>

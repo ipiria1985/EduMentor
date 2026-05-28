@@ -1,12 +1,20 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { BrainCircuit, BookOpen, Trophy, Sparkles, ArrowRight, MessageCircle, Zap, Star, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AppQRCode } from "@/components/app-qr-code";
 import AppDemoVideo from "@/components/video/AppDemoVideo";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { useGuest } from "@/lib/guest-context";
 
 export default function LandingPage() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const { enterGuestMode } = useGuest();
+  const [, setLocation] = useLocation();
+
+  const startGuest = () => {
+    enterGuestMode();
+    setLocation("/dashboard");
+  };
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background selection:bg-primary/30 overflow-x-hidden">
@@ -25,11 +33,12 @@ export default function LandingPage() {
           <Link href="/sign-in">
             <Button variant="ghost" className="hidden md:flex font-medium text-muted-foreground hover:text-foreground">Prijava</Button>
           </Link>
-          <Link href="/sign-up">
-            <Button className="rounded-full shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:scale-105 transition-all duration-300 font-semibold">
-              Počni besplatno
-            </Button>
-          </Link>
+          <Button
+            onClick={startGuest}
+            className="rounded-full shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:scale-105 transition-all duration-300 font-semibold"
+          >
+            Počni besplatno
+          </Button>
         </div>
       </header>
 
@@ -69,11 +78,13 @@ export default function LandingPage() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 mb-8">
-                <Link href="/sign-up">
-                  <Button size="lg" className="rounded-full text-base px-7 h-13 shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:scale-105 transition-all duration-300 font-semibold w-full sm:w-auto">
-                    Započni avanturu <ArrowRight className="ml-2" size={18} />
-                  </Button>
-                </Link>
+                <Button
+                  size="lg"
+                  onClick={startGuest}
+                  className="rounded-full text-base px-7 h-13 shadow-lg shadow-primary/30 hover:shadow-primary/50 hover:scale-105 transition-all duration-300 font-semibold w-full sm:w-auto"
+                >
+                  Počni besplatno <ArrowRight className="ml-2" size={18} />
+                </Button>
                 <Link href="/sign-in">
                   <Button size="lg" variant="outline" className="rounded-full text-base px-7 h-13 bg-card/50 backdrop-blur-sm border-2 hover:-translate-y-0.5 transition-all duration-200 w-full sm:w-auto">
                     Već imaš račun? Prijavi se
@@ -192,14 +203,13 @@ export default function LandingPage() {
                 <p className="text-white/80 text-lg mb-8 max-w-md">
                   Pridruži se tisućama učenika koji već koriste Pametni Učitelj. Besplatno, uvijek.
                 </p>
-                <Link href="/sign-up">
-                  <Button
-                    size="lg"
-                    className="rounded-full px-8 h-13 bg-white text-primary hover:bg-white/90 hover:scale-105 font-bold shadow-xl shadow-black/20 transition-all duration-300 text-base"
-                  >
-                    Počni odmah — besplatno <ArrowRight className="ml-2" size={18} />
-                  </Button>
-                </Link>
+                <Button
+                  size="lg"
+                  onClick={startGuest}
+                  className="rounded-full px-8 h-13 bg-white text-primary hover:bg-white/90 hover:scale-105 font-bold shadow-xl shadow-black/20 transition-all duration-300 text-base"
+                >
+                  Počni odmah — besplatno <ArrowRight className="ml-2" size={18} />
+                </Button>
               </div>
 
               {/* QR code */}

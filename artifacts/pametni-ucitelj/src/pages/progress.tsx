@@ -1,4 +1,6 @@
 import { useGetProgressStats, useGetQuizStats } from "@workspace/api-client-react";
+import { useGuest } from "@/lib/guest-context";
+import { GuestLockedOverlay } from "@/components/guest-banner";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Cell } from "recharts";
 import { Clock, Target, Trophy, BrainCircuit, Activity } from "lucide-react";
@@ -7,8 +9,21 @@ import { format, parseISO } from "date-fns";
 import { hr } from "date-fns/locale";
 
 export default function Progress() {
+  const { isGuest } = useGuest();
   const { data: stats, isLoading: statsLoading } = useGetProgressStats();
   const { data: quizStats, isLoading: quizStatsLoading } = useGetQuizStats();
+
+  if (isGuest) {
+    return (
+      <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div>
+          <h1 className="text-3xl font-bold">Moj Napredak</h1>
+          <p className="text-muted-foreground mt-1">Prati statistike svog učenja.</p>
+        </div>
+        <GuestLockedOverlay feature="Praćenje napretka" />
+      </div>
+    );
+  }
 
   if (statsLoading || quizStatsLoading) {
     return (

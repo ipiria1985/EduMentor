@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useGetMyProfile, useListQuizzes, useCreateQuizAttempt, useCreateOpenaiConversation, useRecordProgress } from "@workspace/api-client-react";
+import { useGuest } from "@/lib/guest-context";
+import { GuestLockedOverlay } from "@/components/guest-banner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +20,7 @@ type QuizQuestion = {
 };
 
 export default function Quizzes() {
+  const { isGuest } = useGuest();
   const { data: profile } = useGetMyProfile();
   const { data: pastQuizzes, refetch: refetchQuizzes } = useListQuizzes();
   const createConversation = useCreateOpenaiConversation();
@@ -34,6 +37,18 @@ export default function Quizzes() {
   const [quizFinished, setQuizFinished] = useState(false);
 
   const grade = profile?.grade || "";
+
+  if (isGuest) {
+    return (
+      <div className="max-w-5xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">Kvizovi</h1>
+          <p className="text-muted-foreground mt-1">Provjeri znanje generiranim kvizovima.</p>
+        </div>
+        <GuestLockedOverlay feature="Kvizovi" />
+      </div>
+    );
+  }
 
   const handleGenerateQuiz = () => {
     if (!subject || !lesson || !grade) {

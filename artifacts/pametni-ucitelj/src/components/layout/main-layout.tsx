@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@clerk/react";
-import { LayoutDashboard, MessageCircle, BrainCircuit, TrendingUp, User as UserIcon, Menu, Sun, Moon } from "lucide-react";
+import { LayoutDashboard, MessageCircle, BrainCircuit, TrendingUp, User as UserIcon, Menu, Sun, Moon, LogIn, UserPlus } from "lucide-react";
+import { useGuest } from "@/lib/guest-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useTheme } from "@/components/theme-provider";
@@ -11,6 +12,7 @@ import { TutorialAvatar } from "@/components/tutorial-avatar";
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const { signOut } = useAuth();
+  const { isGuest, exitGuestMode } = useGuest();
   const { theme, setTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -86,14 +88,29 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
           </div>
-          <Button
-            variant="outline"
-            className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/20"
-            onClick={() => signOut({ redirectUrl: basePath || "/" })}
-            data-testid="button-logout"
-          >
-            Odjava
-          </Button>
+          {isGuest ? (
+            <div className="flex flex-col gap-2">
+              <Link href="/sign-up">
+                <Button className="w-full justify-start font-semibold shadow-md shadow-primary/20" onClick={exitGuestMode}>
+                  <UserPlus size={16} className="mr-2" /> Registriraj se besplatno
+                </Button>
+              </Link>
+              <Link href="/sign-in">
+                <Button variant="outline" className="w-full justify-start" onClick={exitGuestMode}>
+                  <LogIn size={16} className="mr-2" /> Prijava
+                </Button>
+              </Link>
+            </div>
+          ) : (
+            <Button
+              variant="outline"
+              className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/20"
+              onClick={() => signOut({ redirectUrl: basePath || "/" })}
+              data-testid="button-logout"
+            >
+              Odjava
+            </Button>
+          )}
         </div>
       </aside>
 
@@ -154,16 +171,31 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                 </div>
 
                 <div className="p-4 border-t">
-                  <Button
-                    variant="outline"
-                    className="w-full text-destructive"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      signOut({ redirectUrl: basePath || "/" });
-                    }}
-                  >
-                    Odjava
-                  </Button>
+                  {isGuest ? (
+                    <div className="flex flex-col gap-2">
+                      <Link href="/sign-up">
+                        <Button className="w-full font-semibold" onClick={() => { exitGuestMode(); setIsMobileMenuOpen(false); }}>
+                          <UserPlus size={16} className="mr-2" /> Registriraj se besplatno
+                        </Button>
+                      </Link>
+                      <Link href="/sign-in">
+                        <Button variant="outline" className="w-full" onClick={() => { exitGuestMode(); setIsMobileMenuOpen(false); }}>
+                          <LogIn size={16} className="mr-2" /> Prijava
+                        </Button>
+                      </Link>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      className="w-full text-destructive"
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        signOut({ redirectUrl: basePath || "/" });
+                      }}
+                    >
+                      Odjava
+                    </Button>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>

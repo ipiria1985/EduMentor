@@ -3,6 +3,7 @@ import { BrainCircuit, BookOpen, Trophy, Sparkles, ArrowRight, MessageCircle, Za
 import { Button } from "@/components/ui/button";
 import { AppQRCode } from "@/components/app-qr-code";
 import AppDemoVideo from "@/components/video/AppDemoVideo";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function LandingPage() {
   const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -18,7 +19,9 @@ export default function LandingPage() {
           </div>
           <span className="font-bold text-lg tracking-tight">Pametni Učitelj</span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <div className="w-px h-5 bg-border/60 mx-1 hidden md:block" />
           <Link href="/sign-in">
             <Button variant="ghost" className="hidden md:flex font-medium text-muted-foreground hover:text-foreground">Prijava</Button>
           </Link>

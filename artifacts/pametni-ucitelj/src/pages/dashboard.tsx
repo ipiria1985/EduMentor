@@ -60,7 +60,7 @@ export default function Dashboard() {
         </Card>
       </Link>
     ) : (
-      <Link href="/chat">
+      <Link href={isGuest ? `/guest-chat?subject=${encodeURIComponent(subject)}` : "/chat"}>
         <Card className={`cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg backdrop-blur-md bg-white/40 dark:bg-black/20 border ${color}`}>
           <CardContent className="p-4 flex flex-col items-center justify-center text-center h-full">
             <div className="text-3xl mb-2">{emoji}</div>

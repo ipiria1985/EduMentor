@@ -16,6 +16,7 @@ import LandingPage from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
 import ChatList from "@/pages/chat";
 import ActiveChat from "@/pages/chat-active";
+import GuestChat from "@/pages/guest-chat";
 import Quizzes from "@/pages/quizzes";
 import Progress from "@/pages/progress";
 import Profile from "@/pages/profile";
@@ -217,6 +218,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
           <Route path="/dashboard"><AppRoute component={Dashboard} /></Route>
+          <Route path="/guest-chat"><AppRoute component={GuestChat} /></Route>
           <Route path="/chat"><AppRoute component={ChatList} /></Route>
           <Route path="/chat/:id"><AppRoute component={ActiveChat} /></Route>
           <Route path="/kvizovi"><AppRoute component={Quizzes} /></Route>

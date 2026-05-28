@@ -289,4 +289,99 @@ Kada učenik priloži sliku bilježnice, udžbenika ili radne bilježnice:
   return;
 });
 
+// Guest chat endpoint — no auth required, no DB storage
+router.post("/openai/guest-messages", async (req, res) => {
+  const { subject, lesson, grade, history, message, images } = req.body as {
+    subject?: string;
+    lesson?: string;
+    grade?: string;
+    history?: { role: "user" | "assistant"; content: string }[];
+    message: string;
+    images?: string[];
+  };
+
+  if (!message) return res.status(400).json({ error: "message is required" });
+
+  const safeSubject = subject ?? "opći predmet";
+  const safeLesson = lesson ?? "opća tema";
+  const safeGrade = grade ?? "7. razred OŠ";
+  const hasImages = Array.isArray(images) && images.length > 0;
+
+  const systemPrompt = `Ti si Pametni Učitelj AI, prijateljski i motivirajući AI učitelj za hrvatske učenike.
+Učenik je u razredu: ${safeGrade}.
+Predmet: ${safeSubject}.
+Lekcija: ${safeLesson}.
+Uvijek govori na hrvatskom jeziku.
+Prilagodi svoja objašnjenja dobi i razredu učenika.
+Za osnovnoškolce (5.-8. razred) koristi jednostavan i jasan jezik s puno primjera.
+Za srednjoškolce (1.-4. razred) koristi detaljnija i naprednija objašnjenja.
+Budi prijateljski, strpljiv i motivirajući. Pohvali svaki napredak.
+Možeš postavljati pitanja, davati zadatke, generirati kvizove i sažetke.
+Ne odgovaraj na pitanja koja nisu vezana uz edukaciju.
+
+Kada učenik priloži sliku bilježnice, udžbenika ili radne bilježnice:
+- Pažljivo analiziraj i pročitaj SVE što je napisano, uključujući rukopis
+- Prepoznaj zadatke, pitanja, definicije, formule i dijagrame
+- Objasni gradivo s priložene slike detaljno i jasno
+- Ako se radi o domaćoj zadaći ili zadatku, pomozi učeniku da ga razumije korak po korak`;
+
+  type TextMessage = { role: "user" | "assistant" | "system"; content: string };
+  type VisionMessage = {
+    role: "user";
+    content: Array<
+      | { type: "text"; text: string }
+      | { type: "image_url"; image_url: { url: string; detail: "high" } }
+    >;
+  };
+  type ChatMessage = TextMessage | VisionMessage;
+
+  const historyMessages: ChatMessage[] = (history ?? []).map((m) => ({
+    role: m.role,
+    content: m.content,
+  }));
+
+  const currentUserMessage: ChatMessage = hasImages
+    ? {
+        role: "user",
+        content: [
+          { type: "text", text: message || "Analiziraj ovu sliku i objasni mi gradivo." },
+          ...images!.map((url) => ({
+            type: "image_url" as const,
+            image_url: { url, detail: "high" as const },
+          })),
+        ],
+      }
+    : { role: "user", content: message };
+
+  const chatMessages: ChatMessage[] = [
+    { role: "system", content: systemPrompt },
+    ...historyMessages,
+    currentUserMessage,
+  ];
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+
+  const model = hasImages ? "gpt-4o" : "gpt-5.4";
+
+  const stream = await openai.chat.completions.create({
+    model,
+    max_completion_tokens: 4096,
+    messages: chatMessages as Parameters<typeof openai.chat.completions.create>[0]["messages"],
+    stream: true,
+  });
+
+  for await (const chunk of stream) {
+    const content = chunk.choices[0]?.delta?.content;
+    if (content) {
+      res.write(`data: ${JSON.stringify({ content })}\n\n`);
+    }
+  }
+
+  res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+  res.end();
+  return;
+});
+
 export default router;

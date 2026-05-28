@@ -39,7 +39,7 @@ export default function ChatList() {
     if (!subject || !lesson || !grade) return;
 
     if (isGuest) {
-      setLocation("/sign-up");
+      setLocation(`/guest-chat?subject=${encodeURIComponent(subject)}`);
       return;
     }
 

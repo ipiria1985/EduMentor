@@ -22,7 +22,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/dashboard", label: "Nadzorna ploča", icon: LayoutDashboard },
-    { href: "/chat", label: "Razgovaraj s učiteljem", icon: MessageCircle },
+    { href: isGuest ? "/guest-chat" : "/chat", label: "Razgovaraj s učiteljem", icon: MessageCircle },
     { href: "/kvizovi", label: "Kvizovi", icon: BrainCircuit },
     { href: "/napredak", label: "Moj napredak", icon: TrendingUp },
     { href: "/profil", label: "Profil", icon: UserIcon },

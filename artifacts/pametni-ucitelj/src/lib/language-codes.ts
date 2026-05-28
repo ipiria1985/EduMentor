@@ -1,6 +1,6 @@
 export interface LanguageOption {
-  name: string;   // Croatian display name (stored in profile)
-  code: string;   // Google Translate code
+  name: string;   // Croatian display name
+  code: string;   // Google Translate language code
   flag: string;   // Flag emoji
   abbr: string;   // Short abbreviation shown in UI
 }
@@ -67,11 +67,6 @@ export const LANGUAGE_OPTIONS: LanguageOption[] = [
   { name: "Hausa",          code: "ha",    flag: "🇳🇬", abbr: "HA" },
 ];
 
-/** Maps Croatian name → LANGUAGE_OPTIONS entry */
-export const LANGUAGE_TO_GOOGLE_CODE: Record<string, string> = Object.fromEntries(
-  LANGUAGE_OPTIONS.map((l) => [l.name, l.code])
-);
-
 const STORAGE_KEY = "pu-applied-lang";
 
 /** Returns the currently applied language code (from localStorage) */
@@ -85,36 +80,54 @@ export function getCurrentLanguageOption(): LanguageOption {
   return LANGUAGE_OPTIONS.find((l) => l.code === code) ?? LANGUAGE_OPTIONS[0];
 }
 
+/**
+ * Trigger Google Translate by directly manipulating the hidden select element.
+ * More reliable than calling doGTranslate() which may not be defined.
+ * Falls back to doGTranslate() if select is not found.
+ */
+function _triggerTranslation(targetCode: string): boolean {
+  // Approach 1: manipulate the hidden .goog-te-combo select element directly
+  const combo = document.querySelector(".goog-te-combo") as HTMLSelectElement | null;
+  if (combo) {
+    combo.value = targetCode;
+    combo.dispatchEvent(new Event("change"));
+    return true;
+  }
+
+  // Approach 2: fall back to doGTranslate global function
+  const fn = (window as any).doGTranslate;
+  if (typeof fn === "function") {
+    fn(`hr|${targetCode}`);
+    return true;
+  }
+
+  return false;
+}
+
 let _pendingLangCode: string | null = null;
 let _widgetReady = false;
 
-/** Called once by the translation hook after Google Translate widget initializes */
+/** Called once after Google Translate widget is confirmed ready */
 export function onGoogleTranslateReady(): void {
   _widgetReady = true;
   if (_pendingLangCode !== null) {
-    _callDoGTranslate(_pendingLangCode);
+    _triggerTranslation(_pendingLangCode);
     _pendingLangCode = null;
-  }
-}
-
-function _callDoGTranslate(code: string): void {
-  const fn = (window as any).doGTranslate;
-  if (typeof fn === "function") {
-    fn(`hr|${code}`);
   }
 }
 
 function _scheduleTranslation(code: string): void {
   if (_widgetReady) {
-    _callDoGTranslate(code);
+    _triggerTranslation(code);
   } else {
     _pendingLangCode = code;
   }
 }
 
 /**
- * Apply translation by Google Translate language code directly.
- * Used by the LanguageSwitcher in the navbar.
+ * Apply translation by Google Translate language code.
+ * Skips if the code matches what's already applied.
+ * No cookies, no page reload.
  */
 export function applyByLangCode(code: string): void {
   const lastApplied = localStorage.getItem(STORAGE_KEY) ?? "hr";
@@ -123,18 +136,11 @@ export function applyByLangCode(code: string): void {
   _scheduleTranslation(code);
 }
 
-/**
- * Apply translation by Croatian language display name (from user profile).
- * No cookies, no page reload — uses doGTranslate() directly.
- */
-export function applyPageLanguage(languageName: string | null | undefined): void {
-  const code = languageName
-    ? (LANGUAGE_TO_GOOGLE_CODE[languageName] ?? "hr")
-    : "hr";
-  applyByLangCode(code);
-}
-
 /** Resets to Croatian */
 export function resetToDefaultLanguage(): void {
-  applyByLangCode("hr");
+  localStorage.setItem(STORAGE_KEY, "hr");
+  _pendingLangCode = null;
+  if (_widgetReady) {
+    _triggerTranslation("hr");
+  }
 }

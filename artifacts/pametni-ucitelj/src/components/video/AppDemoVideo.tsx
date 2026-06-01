@@ -22,7 +22,6 @@ export default function AppDemoVideo() {
     return () => clearTimeout(timeoutId);
   }, [currentScene]);
 
-  // Persistent midground layers config based on scene
   const bgBlobs = [
     { x: "10%", y: "20%", scale: 1.5, rotate: 0 },
     { x: "60%", y: "10%", scale: 1, rotate: 45 },
@@ -32,11 +31,11 @@ export default function AppDemoVideo() {
   ];
 
   return (
-    <div className="relative w-full aspect-video overflow-hidden rounded-2xl bg-[#0f0a1c] text-white">
-      {/* Background layer */}
+    <div className="@container relative w-full aspect-video overflow-hidden rounded-2xl bg-[#0f0a1c] text-white">
+      {/* Background blobs — use % so they scale with container */}
       <div className="absolute inset-0 z-0">
         <motion.div
-          className="absolute w-[40vw] h-[40vw] rounded-full opacity-20 blur-3xl"
+          className="absolute w-[40%] h-[80%] rounded-full opacity-20 blur-3xl"
           style={{ background: "radial-gradient(circle, #6333e8, transparent)" }}
           animate={{
             x: ["-10%", "50%", "20%"],
@@ -46,7 +45,7 @@ export default function AppDemoVideo() {
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute w-[30vw] h-[30vw] rounded-full opacity-15 blur-3xl right-0 bottom-0"
+          className="absolute w-[30%] h-[60%] rounded-full opacity-15 blur-3xl right-0 bottom-0"
           style={{ background: "radial-gradient(circle, #a855f7, transparent)" }}
           animate={{
             x: ["10%", "-40%", "5%"],
@@ -56,9 +55,8 @@ export default function AppDemoVideo() {
         />
       </div>
 
-      {/* Persistent shapes to add continuity */}
       <motion.div
-        className="absolute w-[15vw] h-[15vw] rounded-full bg-[#6333e8]/30 blur-2xl z-10"
+        className="absolute w-[15%] h-[30%] rounded-full bg-[#6333e8]/30 blur-2xl z-10"
         animate={{
           left: bgBlobs[currentScene].x,
           top: bgBlobs[currentScene].y,
@@ -66,9 +64,9 @@ export default function AppDemoVideo() {
         }}
         transition={{ duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
       />
-      
+
       <motion.div
-        className="absolute w-[2vw] h-[2vw] border border-white/20 rounded-md z-10"
+        className="absolute w-[2%] h-[3.5%] border border-white/20 rounded-md z-10"
         animate={{
           left: ["80%", "20%", "70%", "10%", "50%"][currentScene],
           top: ["20%", "70%", "30%", "80%", "20%"][currentScene],
@@ -80,7 +78,6 @@ export default function AppDemoVideo() {
 
       <div className="absolute inset-0 bg-noise opacity-[0.03] z-[5] pointer-events-none mix-blend-overlay" />
 
-      {/* Main Content inside AnimatePresence */}
       <div className="absolute inset-0 z-20">
         <AnimatePresence mode="sync">
           {currentScene === 0 && <Scene1 key="scene1" />}

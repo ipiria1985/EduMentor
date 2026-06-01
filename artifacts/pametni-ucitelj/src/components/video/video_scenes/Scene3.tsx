@@ -7,9 +7,9 @@ export function Scene3() {
 
   useEffect(() => {
     const timers = [
-      setTimeout(() => setPhase(1), 500), // options stagger in
-      setTimeout(() => setPhase(2), 1800), // select correct
-      setTimeout(() => setPhase(3), 4000), // exit
+      setTimeout(() => setPhase(1), 500),
+      setTimeout(() => setPhase(2), 1800),
+      setTimeout(() => setPhase(3), 4000),
     ];
     return () => timers.forEach((t) => clearTimeout(t));
   }, []);
@@ -18,25 +18,25 @@ export function Scene3() {
 
   return (
     <motion.div
-      className="absolute inset-0 flex items-center justify-center"
+      className="absolute inset-0 flex items-center justify-center p-[5%]"
       initial={{ scale: 0.8, opacity: 0, rotateX: 20 }}
       animate={{ scale: 1, opacity: 1, rotateX: 0 }}
       exit={{ scale: 1.2, opacity: 0, filter: "blur(15px)" }}
       transition={{ type: "spring", stiffness: 200, damping: 25 }}
       style={{ perspective: 1000 }}
     >
-      <div className="w-[50vw] bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-[3vw] shadow-2xl flex flex-col items-center">
+      <div className="w-full bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-[4%] shadow-2xl flex flex-col items-center">
         <motion.div
-          className="text-white/60 font-semibold text-[1.4vw] mb-[1vw] tracking-wider uppercase"
+          className="text-white/60 font-semibold text-[2.5cqw] mb-[2%] tracking-wider uppercase"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
         >
           Kviz znanja
         </motion.div>
-        
+
         <motion.h2
-          className="text-[2.5vw] font-bold text-white mb-[3vw] text-center leading-tight"
+          className="text-[3.5cqw] font-bold text-white mb-[4%] text-center leading-tight"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
@@ -44,7 +44,7 @@ export function Scene3() {
           Kako glasi formula za diskriminantu?
         </motion.h2>
 
-        <div className="flex flex-col gap-[1.5vw] w-full">
+        <div className="flex flex-col gap-[2.5%] w-full">
           {options.map((opt, i) => {
             const isCorrect = i === 1;
             const isSelected = phase >= 2 && isCorrect;
@@ -58,12 +58,12 @@ export function Scene3() {
                 transition={{ delay: phase >= 1 ? 0.4 + i * 0.15 : 0, type: "spring" }}
               >
                 <motion.div
-                  className={`w-full p-[1.5vw] border rounded-xl flex items-center justify-between text-[1.8vw] font-mono
+                  className={`w-full px-[3%] py-[2%] border rounded-xl flex items-center justify-between text-[2.8cqw] font-mono
                     ${isSelected ? "bg-green-500/20 border-green-500 text-green-400" : "bg-white/5 border-white/10 text-white/80"}
                   `}
                   animate={
                     isSelected
-                      ? { scale: 1.05, backgroundColor: "rgba(34, 197, 94, 0.2)", borderColor: "rgba(34, 197, 94, 1)" }
+                      ? { scale: 1.03, backgroundColor: "rgba(34, 197, 94, 0.2)", borderColor: "rgba(34, 197, 94, 1)" }
                       : { scale: 1 }
                   }
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
@@ -75,7 +75,7 @@ export function Scene3() {
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ type: "spring" }}
                     >
-                      <CheckCircle2 className="text-green-500 w-[2.5vw] h-[2.5vw]" />
+                      <CheckCircle2 className="text-green-500 w-[4cqw] h-[4cqw]" />
                     </motion.div>
                   )}
                 </motion.div>

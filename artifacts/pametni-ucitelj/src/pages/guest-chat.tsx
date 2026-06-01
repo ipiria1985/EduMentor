@@ -491,7 +491,7 @@ export default function GuestChat() {
           </form>
 
           <p className="text-center text-[10px] text-muted-foreground">
-            Pametni Učitelj može pogriješiti. Razgovori se ne čuvaju u gostujućem načinu.{" "}
+            EduMentor može pogriješiti. Razgovori se ne čuvaju u gostujućem načinu.{" "}
             <Link href="/sign-up" className="text-primary hover:underline">Registriraj se</Link> za puni pristup.
           </p>
         </div>

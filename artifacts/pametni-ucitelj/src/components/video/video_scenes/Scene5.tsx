@@ -30,7 +30,7 @@ export function Scene5() {
         <div className="w-[8vw] h-[8vw] rounded-2xl bg-gradient-to-br from-[#6333e8] to-purple-600 flex items-center justify-center shadow-lg shadow-[#6333e8]/30">
           <BrainCircuit className="text-white w-[4vw] h-[4vw]" />
         </div>
-        <span className="font-extrabold text-[4vw] tracking-tight">Pametni Učitelj</span>
+        <span className="font-extrabold text-[4vw] tracking-tight">EduMentor</span>
       </motion.div>
 
       <motion.div

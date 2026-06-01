@@ -195,7 +195,7 @@ router.post("/openai/conversations/:id/messages", requireAuth(), async (req, res
   const subject = conv.subject ?? "opći predmet";
   const lesson = conv.lesson ?? "opća tema";
 
-  const systemPrompt = `Ti si Pametni Učitelj AI, prijateljski i motivirajući AI učitelj za hrvatske učenike.
+  const systemPrompt = `Ti si EduMentor AI, prijateljski i motivirajući AI učitelj za hrvatske učenike.
 Učenik je u razredu: ${grade}.
 Predmet: ${subject}.
 Lekcija: ${lesson}.
@@ -307,7 +307,7 @@ router.post("/openai/guest-messages", async (req, res) => {
   const safeGrade = grade ?? "7. razred OŠ";
   const hasImages = Array.isArray(images) && images.length > 0;
 
-  const systemPrompt = `Ti si Pametni Učitelj AI, prijateljski i motivirajući AI učitelj za hrvatske učenike.
+  const systemPrompt = `Ti si EduMentor AI, prijateljski i motivirajući AI učitelj za hrvatske učenike.
 Učenik je u razredu: ${safeGrade}.
 Predmet: ${safeSubject}.
 Lekcija: ${safeLesson}.

@@ -436,7 +436,7 @@ export default function ActiveChat() {
           </form>
 
           <p className="text-center text-[10px] text-muted-foreground">
-            Pametni Učitelj može pogriješiti. Provjeri važne informacije.
+            EduMentor može pogriješiti. Provjeri važne informacije.
           </p>
         </div>
       </Card>

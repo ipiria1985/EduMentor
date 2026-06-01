@@ -82,7 +82,7 @@ export function ProfileSetupModal() {
     <Dialog open={!!needsSetup}>
       <DialogContent className="sm:max-w-[480px] max-h-[90dvh] overflow-y-auto [&>button:last-child]:hidden">
         <DialogHeader>
-          <DialogTitle className="text-2xl text-center">Dobrodošli u Pametni Učitelj!</DialogTitle>
+          <DialogTitle className="text-2xl text-center">Dobrodošli u EduMentor!</DialogTitle>
           <DialogDescription className="text-center">
             Prije nego što počnemo, molimo unesite svoje podatke kako bismo prilagodili gradivo.
           </DialogDescription>

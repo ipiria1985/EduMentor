@@ -25,7 +25,7 @@ export default function LandingPage() {
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center shadow-lg shadow-primary/30 ring-4 ring-primary/10">
             <BrainCircuit className="text-white" size={20} />
           </div>
-          <span className="font-bold text-lg tracking-tight">Pametni Učitelj</span>
+          <span className="font-bold text-lg tracking-tight">EduMentor</span>
         </div>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
@@ -161,7 +161,7 @@ export default function LandingPage() {
 
           <div className="max-w-6xl mx-auto">
             <div className="text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Zašto odabrati Pametni Učitelj?</h2>
+              <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight mb-3">Zašto odabrati EduMentor?</h2>
               <p className="text-muted-foreground text-lg max-w-xl mx-auto">Napravljen za hrvatske učenike. Nije samo još jedna AI aplikacija.</p>
             </div>
 
@@ -201,7 +201,7 @@ export default function LandingPage() {
               <div className="text-center md:text-left flex-1">
                 <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-3 tracking-tight">Spreman/na za učenje?</h2>
                 <p className="text-white/80 text-lg mb-8 max-w-md">
-                  Pridruži se tisućama učenika koji već koriste Pametni Učitelj. Besplatno, uvijek.
+                  Pridruži se tisućama učenika koji već koriste EduMentor. Besplatno, uvijek.
                 </p>
                 <Button
                   size="lg"
@@ -227,7 +227,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="py-8 text-center text-muted-foreground border-t bg-card/50 text-sm">
-        <p>© {new Date().getFullYear()} Pametni Učitelj AI. Napravljeno s ❤️ za učenike u Hrvatskoj.</p>
+        <p>© {new Date().getFullYear()} EduMentor AI. Napravljeno s ❤️ za učenike u Hrvatskoj.</p>
       </footer>
     </div>
   );

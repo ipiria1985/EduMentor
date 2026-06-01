@@ -64,7 +64,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <BrainCircuit className="text-white" size={24} />
           </div>
           <span className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-br from-primary to-purple-600">
-            Pametni Učitelj
+            EduMentor
           </span>
         </div>
 
@@ -138,7 +138,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
               <BrainCircuit className="text-white" size={18} />
             </div>
-            <span className="font-bold text-lg">Pametni Učitelj</span>
+            <span className="font-bold text-lg">EduMentor</span>
           </div>
 
           <div className="flex items-center gap-1">
@@ -163,7 +163,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                     <div className="absolute inset-0 rounded-xl bg-primary/20 blur-md -z-10" />
                     <BrainCircuit className="text-white" size={24} />
                   </div>
-                  <span className="font-bold text-xl">Pametni Učitelj</span>
+                  <span className="font-bold text-xl">EduMentor</span>
                 </div>
 
                 <div className="flex-1 p-4">

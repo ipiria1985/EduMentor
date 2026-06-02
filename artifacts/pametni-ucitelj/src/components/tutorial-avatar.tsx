@@ -17,7 +17,7 @@ const STEPS: Step[] = [
   {
     id: 0,
     icon: <Sparkles size={28} />,
-    title: "Zdravo, ja sam Učo! 👋",
+    title: "Zdravo, ja sam EduMentor! 👋",
     text: "Tvoj osobni AI učitelj. Provest ću te kroz sve što ova aplikacija može za tebe — od pomoći s domaćom zadaćom do praćenja napretka!",
     mood: "happy",
     color: "from-violet-500 to-purple-600",
@@ -290,7 +290,7 @@ export function TutorialAvatar() {
 
               {/* Avatar name badge */}
               <div className="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">
-                <span className="text-white text-xs font-semibold tracking-wide">Učo • AI Asistent</span>
+                <span className="text-white text-xs font-semibold tracking-wide">EduMentor • AI Asistent</span>
               </div>
             </div>
 

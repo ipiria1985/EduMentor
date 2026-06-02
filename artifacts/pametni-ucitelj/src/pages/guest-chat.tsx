@@ -13,6 +13,7 @@ import {
   Copy, Check,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { MarkdownWithCopy } from "@/components/markdown-with-copy";
 import { GRADES_OSNOVNA, GRADES_SREDNJA } from "@/lib/constants";
 import { GuestBanner } from "@/components/guest-banner";
 
@@ -345,7 +346,10 @@ export default function GuestChat() {
                     ? "bg-primary text-primary-foreground rounded-tr-sm shadow-sm prose-invert"
                     : "bg-card border shadow-sm rounded-tl-sm"
                 }`}>
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  {msg.role === "user"
+                    ? <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    : <MarkdownWithCopy content={msg.content} />
+                  }
                 </div>
               </div>
               {msg.role === "assistant" && <CopyButton text={msg.content} />}

@@ -13,6 +13,7 @@ import {
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import ReactMarkdown from "react-markdown";
+import { MarkdownWithCopy } from "@/components/markdown-with-copy";
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -273,7 +274,10 @@ export default function ActiveChat() {
                     ? "bg-primary text-primary-foreground rounded-tr-sm shadow-sm prose-invert"
                     : "bg-card border shadow-sm rounded-tl-sm"
                 }`}>
-                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                  {msg.role === "user"
+                    ? <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    : <MarkdownWithCopy content={msg.content} />
+                  }
                 </div>
               </div>
               {msg.role === "assistant" && <CopyButton text={msg.content} />}

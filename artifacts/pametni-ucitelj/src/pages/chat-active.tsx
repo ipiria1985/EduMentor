@@ -14,6 +14,7 @@ import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import ReactMarkdown from "react-markdown";
 import { MarkdownWithCopy } from "@/components/markdown-with-copy";
+import { SpeakButton } from "@/components/speak-button";
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
@@ -280,7 +281,12 @@ export default function ActiveChat() {
                   }
                 </div>
               </div>
-              {msg.role === "assistant" && <CopyButton text={msg.content} />}
+              {msg.role === "assistant" && (
+                <div className="flex items-center gap-1 mt-1 ml-11">
+                  <CopyButton text={msg.content} />
+                  <SpeakButton text={msg.content} />
+                </div>
+              )}
             </div>
           ))}
 

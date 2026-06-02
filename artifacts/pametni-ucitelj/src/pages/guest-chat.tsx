@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { MarkdownWithCopy } from "@/components/markdown-with-copy";
+import { SpeakButton } from "@/components/speak-button";
 import { GRADES_OSNOVNA, GRADES_SREDNJA } from "@/lib/constants";
 import { GuestBanner } from "@/components/guest-banner";
 
@@ -352,7 +353,12 @@ export default function GuestChat() {
                   }
                 </div>
               </div>
-              {msg.role === "assistant" && <CopyButton text={msg.content} />}
+              {msg.role === "assistant" && (
+                <div className="flex items-center gap-1 mt-1 ml-11">
+                  <CopyButton text={msg.content} />
+                  <SpeakButton text={msg.content} />
+                </div>
+              )}
             </div>
           ))}
 

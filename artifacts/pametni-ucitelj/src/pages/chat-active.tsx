@@ -8,10 +8,32 @@ import {
   Send, ArrowLeft, Bot, User, Loader2,
   ImagePlus, Camera, X,
   BookOpen, FileText, PenLine, BrainCircuit, ClipboardList, Lightbulb,
+  Copy, Check,
 } from "lucide-react";
 import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
 import ReactMarkdown from "react-markdown";
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  const handleCopy = () => {
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    });
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title="Kopiraj odgovor"
+      className="mt-1.5 ml-11 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary border border-transparent hover:border-border/50 transition-all duration-150"
+    >
+      {copied ? <Check size={12} className="text-green-500" /> : <Copy size={12} />}
+      {copied ? "Kopirano!" : "Kopiraj"}
+    </button>
+  );
+}
 
 const IMAGE_TYPES = [
   { label: "Bilježnica", icon: PenLine },
@@ -236,22 +258,25 @@ export default function ActiveChat() {
           {conversation.messages.map((msg, idx) => (
             <div
               key={msg.id || idx}
-              className={`flex gap-3 max-w-[88%] ${msg.role === "user" ? "ml-auto flex-row-reverse" : "mr-auto"}`}
+              className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
             >
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
-                msg.role === "user"
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-sm"
-              }`}>
-                {msg.role === "user" ? <User size={16} /> : <Bot size={16} />}
+              <div className={`flex gap-3 max-w-[88%] ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 ${
+                  msg.role === "user"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-gradient-to-br from-purple-500 to-indigo-600 text-white shadow-sm"
+                }`}>
+                  {msg.role === "user" ? <User size={16} /> : <Bot size={16} />}
+                </div>
+                <div className={`px-4 py-3 rounded-2xl prose prose-sm md:prose-base dark:prose-invert break-words min-w-0 ${
+                  msg.role === "user"
+                    ? "bg-primary text-primary-foreground rounded-tr-sm shadow-sm prose-invert"
+                    : "bg-card border shadow-sm rounded-tl-sm"
+                }`}>
+                  <ReactMarkdown>{msg.content}</ReactMarkdown>
+                </div>
               </div>
-              <div className={`px-4 py-3 rounded-2xl prose prose-sm md:prose-base dark:prose-invert break-words min-w-0 ${
-                msg.role === "user"
-                  ? "bg-primary text-primary-foreground rounded-tr-sm shadow-sm prose-invert"
-                  : "bg-card border shadow-sm rounded-tl-sm"
-              }`}>
-                <ReactMarkdown>{msg.content}</ReactMarkdown>
-              </div>
+              {msg.role === "assistant" && <CopyButton text={msg.content} />}
             </div>
           ))}
 

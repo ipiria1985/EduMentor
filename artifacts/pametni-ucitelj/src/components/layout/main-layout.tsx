@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useTheme } from "@/components/theme-provider";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { TutorialAvatar } from "@/components/tutorial-avatar";
+import { AccessibilityPanel } from "@/components/accessibility-panel";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -117,7 +118,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       {/* ── Right column ── */}
       <div className="flex-1 flex flex-col min-w-0">
 
-        {/* ── Desktop top bar (language switcher + theme) ── */}
+        {/* ── Desktop top bar (language switcher + theme + a11y) ── */}
         <div className="hidden md:flex items-center justify-end gap-2 px-6 py-2.5 border-b border-border/40 bg-card/50 backdrop-blur-sm sticky top-0 z-40">
           <LanguageSwitcher />
           <div className="w-px h-5 bg-border/60 mx-1" />
@@ -130,6 +131,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </Button>
+          <div className="relative">
+            <AccessibilityPanel />
+          </div>
         </div>
 
         {/* ── Mobile Header ── */}
@@ -150,6 +154,9 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             >
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </Button>
+            <div className="relative">
+              <AccessibilityPanel />
+            </div>
 
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>

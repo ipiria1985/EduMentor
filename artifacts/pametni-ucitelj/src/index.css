@@ -378,3 +378,72 @@
     transform-origin: center;
   }
 }
+
+/* ── Accessibility classes ─────────────────────────────────── */
+
+/* Font size */
+html.a11y-font-small  { font-size: 90% !important; }
+html.a11y-font-large  { font-size: 115% !important; }
+html.a11y-font-larger { font-size: 130% !important; }
+
+/* High contrast */
+html.a11y-high-contrast {
+  --background: 0 0% 0%;
+  --foreground: 60 100% 95%;
+  --card: 0 0% 5%;
+  --card-foreground: 60 100% 95%;
+  --muted: 0 0% 10%;
+  --muted-foreground: 60 100% 80%;
+  --border: 60 100% 40%;
+  --primary: 60 100% 50%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 0 0% 12%;
+  --secondary-foreground: 60 100% 90%;
+  filter: contrast(1.4);
+}
+
+/* Negative contrast */
+html.a11y-negative-contrast {
+  filter: invert(1) hue-rotate(180deg);
+}
+html.a11y-negative-contrast img,
+html.a11y-negative-contrast video,
+html.a11y-negative-contrast canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+/* Dyslexia-friendly font */
+html.a11y-dyslexia,
+html.a11y-dyslexia * {
+  font-family: "Comic Sans MS", "Comic Sans", "Chalkboard SE", "Trebuchet MS", cursive !important;
+  letter-spacing: 0.06em !important;
+  word-spacing: 0.12em !important;
+}
+
+/* Text spacing */
+html.a11y-text-spacing,
+html.a11y-text-spacing * {
+  letter-spacing: 0.1em !important;
+  word-spacing: 0.16em !important;
+  line-height: 1.9 !important;
+}
+
+/* Reduce motion */
+html.a11y-reduce-motion *,
+html.a11y-reduce-motion *::before,
+html.a11y-reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Highlight links */
+html.a11y-highlight-links a {
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  text-decoration-thickness: 2px !important;
+  outline: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 2px;
+}

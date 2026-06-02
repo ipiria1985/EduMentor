@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/reac
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/theme-provider";
+import { AccessibilityProvider } from "@/lib/accessibility-context";
 import { MainLayout } from "@/components/layout/main-layout";
 import { ProfileSetupModal } from "@/components/profile-setup";
 import { usePageTranslation } from "@/hooks/use-page-translation";
@@ -234,6 +235,7 @@ function ClerkProviderWithRoutes() {
 function App() {
   return (
     <ThemeProvider defaultTheme="light" storageKey="pametni-ucitelj-theme">
+      <AccessibilityProvider>
       <TooltipProvider>
         <WouterRouter base={basePath}>
           <GuestProvider>
@@ -242,6 +244,7 @@ function App() {
         </WouterRouter>
         <Toaster />
       </TooltipProvider>
+      </AccessibilityProvider>
     </ThemeProvider>
   );
 }

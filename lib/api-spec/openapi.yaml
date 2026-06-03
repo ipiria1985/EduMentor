@@ -501,6 +501,10 @@ components:
         country:
           type: ["string", "null"]
           description: "User's country"
+        gender:
+          type: ["string", "null"]
+          enum: ["muški", "ženski", null]
+          description: "User's gender for greeting"
         createdAt:
           type: string
           format: date-time
@@ -533,6 +537,10 @@ components:
         country:
           type: string
           description: "User's country"
+        gender:
+          type: string
+          enum: ["muški", "ženski"]
+          description: "User's gender for greeting"
       required:
         - displayName
         - grade

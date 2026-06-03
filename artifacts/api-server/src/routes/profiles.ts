@@ -44,6 +44,7 @@ router.put("/profiles/me", requireUser(), async (req, res) => {
         avatarUrl: data.avatarUrl ?? null,
         language: data.language ?? null,
         country: data.country ?? null,
+        gender: data.gender ?? null,
       })
       .returning();
     return res.json(created);
@@ -58,6 +59,7 @@ router.put("/profiles/me", requireUser(), async (req, res) => {
       avatarUrl: data.avatarUrl ?? null,
       language: data.language ?? null,
       country: data.country ?? null,
+      gender: data.gender ?? null,
       updatedAt: new Date(),
     })
     .where(eq(profilesTable.clerkUserId, userId))

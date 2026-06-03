@@ -5,6 +5,7 @@
  * Pametni Učitelj AI - API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { ProfileGender } from "./profileGender";
 import type { ProfileSchoolType } from "./profileSchoolType";
 
 export interface Profile {
@@ -25,6 +26,11 @@ export interface Profile {
    * @nullable
    */
   country?: string | null;
+  /**
+   * User's gender for greeting
+   * @nullable
+   */
+  gender?: ProfileGender;
   createdAt: Date;
   updatedAt: Date;
 }

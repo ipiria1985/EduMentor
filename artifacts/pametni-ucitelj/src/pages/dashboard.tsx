@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useGetProgressStats, useGetStreak, useGetRecentActivity, useGetDailyChallenge, useCompleteDailyChallenge } from "@workspace/api-client-react";
+import { useGetProgressStats, useGetStreak, useGetRecentActivity, useGetDailyChallenge, useCompleteDailyChallenge, useGetMyProfile } from "@workspace/api-client-react";
 import { BookOpen, Flame, Target, Trophy, ArrowRight, BrainCircuit, Loader2, MessageCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -13,11 +13,21 @@ import { useGuest } from "@/lib/guest-context";
 
 export default function Dashboard() {
   const { isGuest } = useGuest();
+  const { data: profile } = useGetMyProfile();
   const { data: stats, isLoading: statsLoading } = useGetProgressStats();
   const { data: streak, isLoading: streakLoading } = useGetStreak();
   const { data: recent, isLoading: recentLoading } = useGetRecentActivity();
   const { data: daily, isLoading: dailyLoading, refetch: refetchDaily } = useGetDailyChallenge();
   const completeDaily = useCompleteDailyChallenge();
+
+  const greeting = isGuest
+    ? "Dobrodošao/la"
+    : profile?.gender === "ženski"
+    ? "Dobrodošla"
+    : profile?.gender === "muški"
+    ? "Dobrodošao"
+    : "Dobrodošao/la";
+  const firstName = profile?.displayName?.split(" ")[0] ?? "";
   
   const [dailyAnswer, setDailyAnswer] = useState("");
 
@@ -119,6 +129,11 @@ export default function Dashboard() {
       {isGuest && <GuestBanner />}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
+          {!isGuest && (
+            <p className="text-lg font-semibold text-primary mb-0.5">
+              {greeting}{firstName ? `, ${firstName}` : ""}! 👋
+            </p>
+          )}
           <h1 className="text-3xl font-extrabold tracking-tight">Tvoja nadzorna ploča</h1>
           <p className="text-muted-foreground mt-1">Nastavi gdje si stao i ostvari svoje ciljeve.</p>
         </div>

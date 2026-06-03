@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -19,10 +20,12 @@ const profileSchema = z.object({
   displayName: z.string().min(2, "Ime mora imati barem 2 znaka"),
   schoolType: z.enum(["osnovna", "srednja"], { required_error: "Odaberi tip škole" }),
   grade: z.string().min(1, "Odaberi razred"),
+  gender: z.enum(["muški", "ženski"]).optional(),
 });
 
 export default function Profile() {
   const { user } = useUser();
+  const queryClient = useQueryClient();
   const { data: profile, isLoading: profileLoading } = useGetMyProfile();
   const { data: achievements, isLoading: achievementsLoading } = useListAchievements();
   const updateProfile = useUpdateMyProfile();
@@ -37,6 +40,7 @@ export default function Profile() {
       displayName: profile?.displayName || "",
       schoolType: (profile?.schoolType as "osnovna" | "srednja") || "osnovna",
       grade: profile?.grade || "",
+      gender: (profile?.gender as "muški" | "ženski" | undefined) ?? undefined,
     },
   });
 
@@ -50,12 +54,14 @@ export default function Profile() {
           displayName: values.displayName,
           schoolType: values.schoolType,
           grade: values.grade,
+          gender: values.gender,
         }
       },
       {
         onSuccess: () => {
           toast.success("Profil je uspješno ažuriran!");
           setIsEditing(false);
+          queryClient.invalidateQueries({ queryKey: ["getMyProfile"] });
         },
         onError: () => {
           toast.error("Došlo je do greške pri ažuriranju profila.");
@@ -144,6 +150,12 @@ export default function Profile() {
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Razred</p>
                     <p className="text-sm font-semibold mt-0.5">{profile?.grade}</p>
                   </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Spol</p>
+                    <p className="text-sm font-semibold mt-0.5">
+                      {profile?.gender === "muški" ? "Muški" : profile?.gender === "ženski" ? "Ženski" : "Nije postavljeno"}
+                    </p>
+                  </div>
                   <Button className="w-full mt-4" variant="outline" onClick={() => setIsEditing(true)} data-testid="button-edit-profile">
                     Uredi podatke
                   </Button>
@@ -204,6 +216,27 @@ export default function Profile() {
                               {availableGrades.map((grade) => (
                                 <SelectItem key={grade} value={grade}>{grade}</SelectItem>
                               ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="gender"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Spol</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value ?? ""}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Odaberi spol" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="muški">Muški</SelectItem>
+                              <SelectItem value="ženski">Ženski</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />

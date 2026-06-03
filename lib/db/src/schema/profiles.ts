@@ -11,6 +11,7 @@ export const profilesTable = pgTable("profiles", {
   avatarUrl: text("avatar_url"),
   language: text("language"),
   country: text("country"),
+  gender: text("gender"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

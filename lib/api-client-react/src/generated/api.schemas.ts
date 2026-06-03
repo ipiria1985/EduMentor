@@ -67,6 +67,19 @@ export const ProfileSchoolType = {
   srednja: "srednja",
 } as const;
 
+/**
+ * User's gender for greeting
+ * @nullable
+ */
+export type ProfileGender =
+  | (typeof ProfileGender)[keyof typeof ProfileGender]
+  | null;
+
+export const ProfileGender = {
+  muški: "muški",
+  ženski: "ženski",
+} as const;
+
 export interface Profile {
   id: number;
   clerkUserId: string;
@@ -85,6 +98,11 @@ export interface Profile {
    * @nullable
    */
   country?: string | null;
+  /**
+   * User's gender for greeting
+   * @nullable
+   */
+  gender?: ProfileGender;
   createdAt: string;
   updatedAt: string;
 }
@@ -97,6 +115,17 @@ export const ProfileInputSchoolType = {
   srednja: "srednja",
 } as const;
 
+/**
+ * User's gender for greeting
+ */
+export type ProfileInputGender =
+  (typeof ProfileInputGender)[keyof typeof ProfileInputGender];
+
+export const ProfileInputGender = {
+  muški: "muški",
+  ženski: "ženski",
+} as const;
+
 export interface ProfileInput {
   displayName: string;
   grade: string;
@@ -106,6 +135,8 @@ export interface ProfileInput {
   language?: string;
   /** User's country */
   country?: string;
+  /** User's gender for greeting */
+  gender?: ProfileInputGender;
 }
 
 export type LearningProgressActivityType =

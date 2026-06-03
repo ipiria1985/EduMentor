@@ -1,12 +1,13 @@
 import { Router } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { getAuth } from "@clerk/express";
+import { requireUser } from "../middlewares/requireUser";
 import { db, learningProgressTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { RecordProgressBody } from "@workspace/api-zod";
 
 const router = Router();
 
-router.get("/progress", requireAuth(), async (req, res) => {
+router.get("/progress", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -20,7 +21,7 @@ router.get("/progress", requireAuth(), async (req, res) => {
   return res.json(records);
 });
 
-router.post("/progress", requireAuth(), async (req, res) => {
+router.post("/progress", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -43,7 +44,7 @@ router.post("/progress", requireAuth(), async (req, res) => {
   return res.status(201).json(record);
 });
 
-router.get("/progress/stats", requireAuth(), async (req, res) => {
+router.get("/progress/stats", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -86,7 +87,7 @@ router.get("/progress/stats", requireAuth(), async (req, res) => {
   });
 });
 
-router.get("/progress/streak", requireAuth(), async (req, res) => {
+router.get("/progress/streak", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -125,7 +126,7 @@ router.get("/progress/streak", requireAuth(), async (req, res) => {
   return res.json({ currentStreak, longestStreak, lastActivityDate });
 });
 
-router.get("/progress/recent", requireAuth(), async (req, res) => {
+router.get("/progress/recent", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 

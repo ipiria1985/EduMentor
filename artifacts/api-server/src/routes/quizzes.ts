@@ -1,12 +1,13 @@
 import { Router } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { getAuth } from "@clerk/express";
+import { requireUser } from "../middlewares/requireUser";
 import { db, quizAttemptsTable } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { CreateQuizAttemptBody } from "@workspace/api-zod";
 
 const router = Router();
 
-router.get("/quizzes", requireAuth(), async (req, res) => {
+router.get("/quizzes", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -20,7 +21,7 @@ router.get("/quizzes", requireAuth(), async (req, res) => {
   return res.json(attempts);
 });
 
-router.post("/quizzes", requireAuth(), async (req, res) => {
+router.post("/quizzes", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -43,7 +44,7 @@ router.post("/quizzes", requireAuth(), async (req, res) => {
   return res.status(201).json(attempt);
 });
 
-router.get("/quizzes/stats", requireAuth(), async (req, res) => {
+router.get("/quizzes/stats", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 

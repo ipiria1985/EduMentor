@@ -1,11 +1,12 @@
 import { Router } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { getAuth } from "@clerk/express";
+import { requireUser } from "../middlewares/requireUser";
 import { db, achievementsTable, userAchievementsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 
 const router = Router();
 
-router.get("/achievements", requireAuth(), async (req, res) => {
+router.get("/achievements", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -29,7 +30,7 @@ router.get("/achievements", requireAuth(), async (req, res) => {
   return res.json(result);
 });
 
-router.get("/achievements/earned", requireAuth(), async (req, res) => {
+router.get("/achievements/earned", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 

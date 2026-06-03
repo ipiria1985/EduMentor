@@ -1,12 +1,13 @@
 import { Router } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { getAuth } from "@clerk/express";
+import { requireUser } from "../middlewares/requireUser";
 import { db, profilesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { UpdateMyProfileBody } from "@workspace/api-zod";
 
 const router = Router();
 
-router.get("/profiles/me", requireAuth(), async (req, res) => {
+router.get("/profiles/me", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -19,7 +20,7 @@ router.get("/profiles/me", requireAuth(), async (req, res) => {
   return res.json(profile);
 });
 
-router.put("/profiles/me", requireAuth(), async (req, res) => {
+router.put("/profiles/me", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 

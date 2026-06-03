@@ -1,5 +1,6 @@
 import { Router } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { getAuth } from "@clerk/express";
+import { requireUser } from "../middlewares/requireUser";
 import { db, conversations, messages } from "@workspace/db";
 import { eq, desc } from "drizzle-orm";
 import { openai } from "@workspace/integrations-openai-ai-server";
@@ -14,7 +15,7 @@ import {
 
 const router = Router();
 
-router.get("/openai/conversations", requireAuth(), async (req, res) => {
+router.get("/openai/conversations", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -35,7 +36,7 @@ router.get("/openai/conversations", requireAuth(), async (req, res) => {
   })));
 });
 
-router.post("/openai/conversations", requireAuth(), async (req, res) => {
+router.post("/openai/conversations", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -63,7 +64,7 @@ router.post("/openai/conversations", requireAuth(), async (req, res) => {
   });
 });
 
-router.get("/openai/conversations/:id", requireAuth(), async (req, res) => {
+router.get("/openai/conversations/:id", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -101,7 +102,7 @@ router.get("/openai/conversations/:id", requireAuth(), async (req, res) => {
   });
 });
 
-router.delete("/openai/conversations/:id", requireAuth(), async (req, res) => {
+router.delete("/openai/conversations/:id", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -122,7 +123,7 @@ router.delete("/openai/conversations/:id", requireAuth(), async (req, res) => {
   return res.status(204).send();
 });
 
-router.get("/openai/conversations/:id/messages", requireAuth(), async (req, res) => {
+router.get("/openai/conversations/:id/messages", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -152,7 +153,7 @@ router.get("/openai/conversations/:id/messages", requireAuth(), async (req, res)
   })));
 });
 
-router.post("/openai/conversations/:id/messages", requireAuth(), async (req, res) => {
+router.post("/openai/conversations/:id/messages", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 

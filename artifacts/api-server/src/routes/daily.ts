@@ -1,12 +1,13 @@
 import { Router } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { getAuth } from "@clerk/express";
+import { requireUser } from "../middlewares/requireUser";
 import { db, dailyChallengesTable, dailyChallengeCompletionsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { CompleteDailyChallengeBody } from "@workspace/api-zod";
 
 const router = Router();
 
-router.get("/daily-challenge", requireAuth(), async (req, res) => {
+router.get("/daily-challenge", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -30,7 +31,7 @@ router.get("/daily-challenge", requireAuth(), async (req, res) => {
   return res.json({ ...challenge, completed });
 });
 
-router.post("/daily-challenge", requireAuth(), async (req, res) => {
+router.post("/daily-challenge", requireUser(), async (req, res) => {
   const { userId } = getAuth(req);
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
